@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Super Solitaire</title>
+<meta name="description" content="Super Solitaire: a harder version of classic solitaire, from an idea developed by Geoff Green. Play it free in your browser.">
+<link rel="canonical" href="https://melodym8.au/supersolitaire/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--felt:#0f6b3c;--felt2:#0a4f2c;--panel:light-dark(#f9f9f9,#2b2b2b);--ink:light-dark(#1b1b1b,#fff);--soft:light-dark(#5a5a5a,#c8c8c8);--line:light-dark(#dcdcdc,#454545);--btn:light-dark(#fff,#3a3a3a);--acc:light-dark(#005fb8,#60cdff);--onacc:light-dark(#fff,#00263d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-felt=blue]{--felt:#175a8c;--felt2:#0e3f66}:root[data-felt=red]{--felt:#8a2433;--felt2:#641623}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;overflow:hidden;background:var(--felt2);color:#fff;font:16px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{flex:none;display:flex;align-items:center;gap:8px 24px;padding:8px 20px;background:var(--felt2)}
+header div{flex:1}
+h1{margin:0;font-size:20px;line-height:1.2;font-weight:600}
+header p{margin:0;font-size:13px;color:#ffffffd9}
+#mode{flex:none;min-height:40px;padding:6px 14px;border:1px solid #ffffff59;border-radius:5px;background:#ffffff14;font-size:14px;font-weight:600}#mode:hover{background:#ffffff2b}
+dl{display:flex;gap:28px;margin:0;font-variant-numeric:tabular-nums}
+header dl div{display:flex;flex:none;gap:7px}dt{color:#ffffffd9}dd{margin:0;font-weight:600;min-width:2ch}
+@media(max-width:620px){header{padding:8px 12px;flex-wrap:wrap}header>div{flex:1}#mode{padding:6px 10px}dl{width:100%;gap:18px;font-size:14px}}
+</style>
+<header>
+  <div><h1>Super Solitaire</h1><p>Idea developed by Geoff Green</p></div>
+  <button id="mode" aria-label="Change level or deal"></button>
+  <dl><div><dt>Score</dt><dd id="score">0</dd></div><div><dt>Time</dt><dd id="time">0:00</dd></div><div><dt>Moves</dt><dd id="moves">0</dd></div></dl>
+</header>
+
+<style>
+main{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,var(--felt),var(--felt2) 130%);touch-action:none}
+.slot{position:absolute;border:2px solid #ffffff59;border-radius:calc(var(--cw)*.065);width:var(--cw);height:var(--ch);display:grid;place-content:center;justify-items:center;background:#0000001f;color:#ffffffa6;font-weight:600;font-size:calc(var(--cw)*.3);line-height:1;padding:0}
+.slot svg{width:calc(var(--cw)*.42);height:calc(var(--cw)*.42);fill:#fff;opacity:.62}
+.slot.shut{border-style:dashed;border-color:#ffffff40;background:none}
+#stock{cursor:pointer}#stock svg{fill:none;stroke:#fff;stroke-width:2}
+.card{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);transition:transform .2s cubic-bezier(.2,.7,.3,1);perspective:900px;touch-action:none}
+.card.drag{transition:none}
+.card i{font-style:normal;position:absolute;inset:0;transition:transform .22s;transform-style:preserve-3d;transform:rotateY(180deg)}
+.card.up i{transform:none}
+.card svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:calc(var(--cw)*.065);box-shadow:0 1px 3px #0007;display:block}
+.card.drag svg{box-shadow:0 8px 18px #0008}
+.card svg.b{transform:rotateY(180deg)}
+.card.play{cursor:pointer}
+.card.play:hover svg{filter:brightness(.96)}
+.tip::after,.slot.tip{content:"";box-shadow:0 0 0 4px #ffd83d}
+.tip::after{position:absolute;inset:0;border-radius:calc(var(--cw)*.065);animation:tip .55s ease-in-out 3 alternate}
+@keyframes tip{from{opacity:.35}}
+.no i{animation:no .28s}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.card .one{display:none}.small .card .one{display:block}.small .card .many{display:none}
+#say{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:9000;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;border-radius:8px;background:#1f1f1ff2;color:#fff;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+#say.on{opacity:1}
+#ask{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:9001;width:min(520px,calc(100% - 24px));padding:18px 20px;border-radius:8px;background:var(--panel);color:var(--ink);box-shadow:0 12px 36px #0009}
+#ask[hidden]{display:none}
+h2{margin:0 0 6px;font-size:20px;line-height:1.25;font-weight:600}
+#ask p{margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1 1 140px}
+.btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:5px;background:var(--btn);color:var(--ink)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+.btn:hover{filter:brightness(.94)}
+#ask :focus-visible,dialog :focus-visible{outline-color:var(--acc)}
+</style>
+<main id="table">
+  <div id="say" role="status"></div>
+  <section id="ask" hidden aria-labelledby="askh"><h2 id="askh">One ace showing</h2><p>You can play this deal, or have the cards dealt again.</p><div class="row"><button class="btn main" id="playon">Play on</button><button class="btn" id="again">Deal again</button></div></section>
+</main>
+
+<style>
+nav{flex:none;display:flex;justify-content:center;gap:4px;padding:6px 8px;background:var(--felt2)}
+nav button{flex:0 1 104px;min-height:54px;padding:5px 2px;border:0;border-radius:5px;background:none;font-size:14px;line-height:1.2;display:grid;justify-items:center;align-content:center;gap:4px}
+nav button:hover{background:#ffffff24}nav button:active{background:#ffffff14}nav button:disabled{opacity:.45;cursor:default;background:none}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:480px){nav button{font-size:13px}}
+</style>
+<nav aria-label="Game">
+  <button id="bnew"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="12" height="17" rx="2"/><path d="M19 7v13a2 2 0 0 1-2 2H9M10 8.500v6M7 11.500h6"/></svg>New</button>
+  <button id="bopt"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Options</button>
+  <button id="brul"><svg viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/></svg>Rules</button>
+  <button id="bsta"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Statistics</button>
+  <button id="bhin"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M9 15c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7z"/></svg>Hint</button>
+  <button id="bund"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9"/></svg>Undo</button>
+</nav>
+
+<style>
+dialog{width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);box-shadow:0 24px 64px #000a}
+dialog::backdrop{background:#0006}
+dialog form{display:grid;gap:14px;padding:24px;margin:0}
+dialog h2{margin:0;font-size:24px}dialog h3{margin:0 0 4px;font-size:16px}dialog p,dialog ul{margin:0}dialog ul{padding-left:20px;display:grid;gap:4px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}legend{font-weight:600;padding:0 0 6px}
+label{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:5px;background:var(--btn);cursor:pointer}
+input{flex:none;width:20px;height:20px;accent-color:var(--acc);margin:0}
+.kings{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-weight:600}
+.kings span{border:1px solid var(--line);border-radius:5px;padding:10px 0;background:var(--btn);display:grid;justify-items:center;gap:4px;align-content:center;min-height:64px}
+.kings svg{width:20px;height:20px;fill:currentColor}.kings .r{color:light-dark(#c8202b,#ff8088)}.kings .n{color:var(--soft);font-weight:400;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}.stats div{font-size:14px;color:var(--soft)}.stats b{display:block;font-size:26px;line-height:1.2;color:var(--ink);font-weight:600}
+.soft{color:var(--soft);font-size:14px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}th{font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}.seg.lv{grid-template-columns:repeat(6,minmax(0,1fr))}.lv label{grid-column:span 2}.lv label:nth-child(n+4){grid-column:span 3}
+label:has(:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.lv label{padding:6px 8px;gap:8px}
+@media(max-width:480px){.lv label,.lv label:nth-child(n+4){grid-column:span 3}.lv label:last-child{grid-column:span 6}}
+</style>
+<dialog id="dlg" aria-labelledby="dlgh"><form method="dialog" id="dform"></form></dialog>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="s0" viewBox="0 0 24 24"><path d="M12 21.500C5 15.500 2 12 2 8 2 5 4.200 3 6.800 3 9 3 11 4.200 12 6.200 13 4.200 15 3 17.200 3 19.800 3 22 5 22 8c0 4-3 7.500-10 13.500Z"/></symbol>
+<symbol id="s1" viewBox="0 0 24 24"><path d="M12 1.500 20 12l-8 10.500L4 12Z"/></symbol>
+<symbol id="s2" viewBox="0 0 24 24"><circle cx="12" cy="6.800" r="4.900"/><circle cx="6.700" cy="14" r="4.900"/><circle cx="17.300" cy="14" r="4.900"/><path d="M10.800 10h2.400c0 5.500.8 10 3 12.500H7.800c2.200-2.500 3-7 3-12.500Z"/></symbol>
+<symbol id="s3" viewBox="0 0 24 24"><path d="M12 1.500c5 5.500 9.500 8.700 9.500 13 0 2.800-2 4.500-4.300 4.500-1.800 0-3.200-.8-4.100-2.200.1 2.700 1.100 4.500 2.600 5.700H8.300c1.500-1.200 2.500-3 2.600-5.700C10 18.200 8.600 19 6.800 19c-2.300 0-4.300-1.700-4.300-4.500 0-4.300 4.500-7.500 9.500-13Z"/></symbol>
+<pattern id="lat" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45 50 70)"><rect width="14" height="14" fill="#1d5fa8"/><rect width="7" height="7" fill="#2f78c6"/><rect x="7" y="7" width="7" height="7" fill="#174d8a"/></pattern>
+</svg>
+
+<script id="deals">
+/* Tested deals, as deal numbers in base 36, four characters each. DEALS[cards turned][level] = [one ace showing, two or more showing].
+   Level is how often a careful test player won 2,000 tries at the deal: Easy 30% or more, Medium 8-20%, Hard 1.5-5%, Expert under 1%,
+   "Impossible" never. Every deal here, at every level, has a known winning line under the ace and king rules. */
+const DEALS = /*BANK*/{
+  1: [
+    ['0005000m000q000z0015001w00200023002a002d002g002t0033003c003f003g003q003s003y0047004o004q004w005i005o005s0069006c006r0072007400760079007f007p007u008m008v009o009s00ae00af00ah00ap00as00av00b000bn00bq00c000c200c700cn00d100d200dw00e400ee00eo00ep00f500ft00g100g500gd00ge00go00gs00gv00i000ip00iw00j000jb00jm00jw00kg00kk00l000lm00lu00ma00mh00ml00ms00mt00n700nb00ni00np00nt00nx00nz00o500o900pa00pg00pu00pv00qp00qq00qr00ra00rg00rj00rl00rt00rx00s300se00st00su00sv00t200t400tm00ts00tx00u000u500ua00um00uy00v600va00vi00vk00vu00w000w900xk00xp00y500yl00yn00yo00yw00ze00zy0106010d010n010t010u010v010w011901200126012d012i012p012r0137013f013g013m013u014401450149014d014j014n01550157015o016b016k017c017f017o017p017v017w018201860189018d018g018j018r018x01920197019d019o019u019w01ac01ax01b101b201b501b701be01bw01c101c501co01cu01do01ds01e101e801ed01ef01em01er01fc01fk01fq01fr01ft01g501ge01gg01gz01h201hn01hr01i001i201ic01id01ih01il01iy01j201jc01ji01jj01jl01jx01k401k601k901kc01kg01kr01ku01kw01l001la01ly01n601nb01ni01nl01nu01o301ob01pe01pp01pq01py01q301q801qa01qf01qg01qp01qt01r701rm01rs01t501ta01tb01tr01tz01u401uf01un01uz01v501vl01vt01wc01wg01wi01wx01x401x501xb01xe01xq01xs01xv01xw01xx01y501y901yj01yl01ym01ys01yx01zi020302060207020c020e020i021a021f021z0226022l022n022r0231024n025d025g025p0260026u027102740276027b027i02850288028c028f028g028k028n028s029402950298029b029h029s02a102a302a402aa02ab02ac02ag02aj02as02av02b902bb02bc02bn02bq02br02ci02cu02d902da02dq02dz02e102eg02ei02ew02ey02f602fm02fo02g502ga02gu02gw02h802hh02hx02hy02i002i502i602im02ir02iu02iy02j102j902k802kd02km02ko02kq02ky02l102le02lm02lv02lz02m302mp02ms02mv',
+     '0025002k00380062009g009z00ag00bw00cu00da00df00ej00gy00ht00hu00ia00ik00il00iq00kc00la00m800mp00mv00p600p900qu00s000sj00tk00w300wi00yc0121013q013s0146014e016m0173017t018p01bl01cf01d601d901e201e401ea01el01f701fe01gj01gl01hf01hk01j301js01k801kn01lo01m201mg01mz01n101pr01q201q601qr01qw01r901vv01z601z801z901zw0227023b023h023n025y026b027a029g029k02a602a802c202db02dl02es02he02hm02jg02jl02lj02mh02p002q202q9'],
+    ['00100059005a005w006d0077007d007q007s008f008j0090009100a500bx00cl00d300dc00es00g400gp00ld00lk00m700n300rk00rm00tc00ub00uk00vr00wr00xx00y9010m011501380148016q017a017q0180018y01am01av01bi01eh01f901h001i301kv01l101mt01o401ox01pu01ro01s001s201s801sa01sw01tf01to01ui01uu01ux01v001w101xi01xt01yh01z701zu0205021w022c023d023i025a0261026602az02c702dh02ef02fn02hw02jm02kt02lr02lu02ml02mu02n102pw02r402rm02ro02t202ta02u602v902vu02wb02yr030o032b0331033c034r0366036t036w037b037s039b039n03ac03at03d103el03em03f203gb03gp03gy03h603hj03ip03k803lj03mc03mh03mm03ow03pe03pf03pv03qw03rb03rk03to03tt03vu03xa03xc03yj040i042a043j04600466047b0492049704ah04bm04br04bw04du04e104fa04fu04gd04gg04jj04jp04jx04jz04kp04kw04l704ll04lz04ma04n904on04os04q504q604ql04qs04r504t504vn04vs04wo04xm04yg050q052v052w053c055g056s058n05b505bj05bx05ce05et05f105f705ft05g005hn05hx05i505i605ip05iu05jc05k605ks05ld05ll05m205n405oy05p105p605q105qb05r305rl05sb05u605x705xf05y705yf05z405z506090631063d065a065i',
+     '001z009r00ak00oq00un00xj00zt0136013k0153015t0168016f01al01cb01dw01g401gx01ix01l401mv01ne01r401t701wo021b021j0233027j02bu02e802gd02h602i102mi02ry02wh02ys0304035i035u038u039o03b903eu03ig03iz03wo043w04a404kc04ue04xd04zp056g05js05qd05zn'],
+    ['00070016001i004e006b007j007w00a200a600aw00db00ds00fk00gb00j700ny00ok00r200sy00to00ue00vs00w100zi010s0127012s0139013a014i015s0166016a0170017601ad01b001bk01c801ci01cv01d201df01eg01eu01ff01g201ij01l601mo01o101of01qy01rj01t001tp01ur01x301xn01yd01yi01zp01zt01zv0209021d021i021l0223024d024h0262026c028o028x029102bp02cc02cy02dy02ek02fe02g802gc02ht02hu02ip02jw02la02m602nf02ot02pc02tj02tr02v502y402yf030q031l032r032y034e035f036o037l03a003c303cw03d703hh03hs03l903lk03ll03mr03mv03mw03o203oz03pb03ps03qc03rg03u003va03w903yd03za0415043l044e045j045v048f049o04cl04d804ep04ez04g404hi04hq04ia04if04jq04k304k504kt04l104mf04mw04p104px04qc04si04u904v004vp04w404x104y104yz04zj04zz050l0515052l05360561058k0591059m05be05d405fn05g505gu05gy05hi05hu05k305m805mk05nj05oo05ph05q905qj05qx05ri05rs05s005sa05t705u405ue05wd05wg05wj05zh05zl060j060l060n062u063c',
+     '002m005f008i00cb00m300of00s400t900u700wv01dt01sp01xh01xp025u02al02cm02gr0338035t03ff03ja03mi03mx03om048404bd04gz04ld04sn04z204zr053e057805bd05cx05j505kj05l605q805se05ut0625'],
+    ['000o000x0024003b009500b900cr00d400h500hh00ic00m400nu00pz00q600sc00tb00uh00xe00yv00z000zc00zf00zx012b012h013r014m014p01510177017m019e01b301bn01fn01g701gm01h601hl01hs01i801nh01o001qv01r001s101sr01u701uh01vh01vw01w601wk01wv01zm0218021p022x023x024r025j026e026i026x0282029a029t02a702ak02c002ca02dx02e702f802fb02fr02gp02hp02k402kk02lp02m802me02mn02ob02pf02pv02q402qn02si02sl02so02t002t602t902va02w102xw02yv030h031j033n033p033v033z035c0367036r038303b503be03hn03i703ik03jl03k103kg03kn03l803mu03nm03oe03oq03qn03qs03r503rt03st03ty03uh03vp03w703wu03ww03x603xy03zn0408040e043u046g049j04ar04b704b904eu04f904fi04fn04g304ip04o304qt04sp04tn04vi04vr04vx04vz04w004ym04zl04zx050v050x051z052i052o054b054f054x05530557055w0565056o056u05700575057s058c059305f205gm05hd05hk05j105kn05kq05mm05mw05nw05p805pr05ql05qs05ru05sc05vs05w905wv05x605xq05xy05yw05z9060r061d061v062k0639063q064m064y065v',
+     '006k00hv00ix00qz00tu00v300wo00za010o015w01lg01nn01pj01vu020t021402ev02jq02qr02rd02sr02ya02zd03780379037x03i303in03sc03z10403040a040d042f046q048y049n04i704k604kn04mn04mq04pm04v704z9050j0555059205em05gb05im0632'],
+    ['002i0044004c004d005g0063006n0070007l0080008z009t00at00bg00c500ca00f400hj00hn00hr00j200ja00kj00ll00qa00qi00s700so00vg00wm00x800xy00y8011h011k013b016001ar01bp01bz01cc01db01dd01dm01dy01ew01lk01lr01ms01nf01og01rg01sb01si01w30215021x022v023r0246024802520264028a02bg02bh02bk02by02c102ec02em02fp02fw02k702o402t402u002vp02w202yk0307030w032w03400353036p039603bg03dn03eh03ej03fk03h903ka03ki03no03oi03oo03pt03q003r103s103sw03tr03tu03yt03zi03zr03zv03zy041d041i044g046a0478047v04ag04b804bx04eh04h804jt04kf04lw04mr04mt04nr04om04p304r104s404v604wi04x504xu04y204y904zu051t0525052m0540057b0586058805cr05df05dv05fd05g205g305ie05jr05oa05od05p905r505tu05yg05yp060c062v062z06400645',
+     '00jk00qo00r000rr010e012x01ii01tj01vj021702l402on02r102sa03b403df03je03jf03kp03q803rd03rs044t047z048904h404o004r604xo059d05a505ys']],
+  3: [
+    ['0072008m00c000cn00dw00go00gv00j000kk00l000ni00pu00qr00ti00u000u500v600va010v0120013f013m017c017w019w01ac01cu01i201ji01k401kw01ly01qt01uf01xq01y901zi0203021i026u028s029b02a102ag02as02gw02hx02lm02o702p602pu02xg02xi02xn02xo02xq02xu032f033g033k034r035b035p036a036v0382038f038j03a703f503gl03l403ry03xi03z30405041p048s04gh04hy04kp04oa04r504rl04tw04wa04wg04wl04yc04yd054105620580058w05cb05fg05fm05hn05hz05iy05jj05l405mx05sh05tb05vy05xw060m061t064306ce06dh06hv06i006jn06np06rv06th06ye070z071x0738073g074b0770078t07ck07f107hi07ig07il07j707jz07n907nf07ng07om07p707pa07t607v707vc07xe07yi07yt0843085i087y088w08bd08cc08es08gs08kn08lb08lj08lq08ma08qg08re08ry08ty08vj08w008wl08x6092f097n09a509k209ky09u909wz09zf0a260a490a800aad0aly0ao20azs0b3j0b420b750b8u0b970b9i0bka0bm00bnu0bo30boe0bor0br90bt60bwn0bxy0c4v0c5h0c9g0cc60ccr0cfj0ch40ch60ckj0ckp0clr0cno0cvg0cwx0cz40d7t0d8f0d9t0da40day0dc90dde0df10dfg0dfy0dg40dk60dnq0dob0dpj0duj0e360e6o0ebk0egh0elj0ems0err0eyx0f0y0f260f2f0f360f4j0f4q0f690f7c0fbk0fc40fcs0fe70feu0ffw0fg20fhz0fi70fnf0fo10fpf0frh0ft10ft20fth0fto0fvy0fw30fwg0fz50fzz0g2b0g990gdl0ge00giw0gk80glv0gmd0gpc0gsg0gsn0gtw0gwt0gx40gyv0gz70gzt0h1b0h4v0hag0hfy0hgu0hl10hsq0i0e0i1g0i20',
+     '006200df00p900tk00w3014601bl01d601d901hf01qr01tc01z6025y02wh032d033903f703n903od03rn03t8041y042c048j04j904lv0526055q06dn06nu06ny07bo07l507ne07pc07yb07yp08f008i908t408un08y7097c098t09u509yd0aan0av40ayg0b4j0b8r0bwk0bwz0c590c950clk0d000dai0dfu0dhr0dky0f280f2u0fco0fh00fhp0fij0fjf0fka0g340gbq0gku0goc0gtx'],
+    ['000m002d002t004o0052006c008f008j009100ae00ap00c700d100db00dc00e400i800jx00kg00lu00qp00su00tm00ub00um00yn010n011q01260137013u014d0157017f0182019o01av01ax01b101co01e101fq01ge01ha01i001n601o301ox01pp01qp01rm01s201sa01tr01uh01un01we01ym020e025p0271027b0288028n0294029h02a302ac02aj02br02ci02cu02eg02ew02fi02fn02hh02hi02im02jm02k802ms02mv02nz02o102o302r002rb02s802sq02tf02tn02tz02ug02v902vl02w702zq0308030d030t033w035m0365036s037k037w038g038k03910393039403a603c303eg03gw03gx03j703jh03jt03l903lb03mg03mr03n103p603qa03ql03r403sp03ya03yj04310434043o04580466047x04a904az04ba04c804cv04db04dw04hi04i404iu04j104lc04m404n704nb04on04pi04qc04se04sl04wb04wv04z805070523053f054c0554057a057q059q05a205a905ax05be05bu05cf05ed05fb05hk05hs05i505ip05n405ni05nn05nv05ow05pj05pq05py05qa05u605wn05x205x905xz05yn05za05zl060s0633063v064r065g066g067y068s068t069r06bb06cf06e206ec06fd06ff06fu06ij06ip06ir06jf06lo06mi06nb06o906on06qs06s006s506sg06sn06t606vg06xb070h070t0717071f072a073w074u074x0750076t078807bc07bf07bj07bu07fv07g207h007h407hm07hn07ii07j607lb07ln07ly07m007me07o107oe07ol07qf07r507rj07rs07rz07s807t507vt07wq081v082i083w085b0870087o0881088u089e089g089u08br08cu08dl08hg08if08lm08mx08nn08nt08o708pk08r508r708sm08u808u908xt',
+     '003800ag00bw00gy00kc00la00p600qc00qu00wi013q01e201ea01el01fe01k801kn01qw01z802dl02he02jg02mh031i035r038u03ei03kz03n803np03oh03pr03se03tg043r046o047g04g504jw04o204yp053e054i054w056b05bm05d305il05ju05l605lc05lf05q805ss05xk068l069m06ed06ke06vj071a071u072h072m074s078f079r07d507eb07tv07uh07xw080l086c08au'],
+    ['000z00150030003q003y0064006r00760077007u008p00af00ah00f500g500ge00gs00j700ld00lw00mh00ms00n300n700ra00uy00vi00w00107010m010t010w0115011901230127012d012r013g0176018r018x019701b001bi01bw01c001c501ef01ff01fr01g801i301kc01mt01nl01qg01r701rg01ta01tp01ul01v001vl01vw01w601wn01wx01wz021f022l0231025a026e028f028k029502ip02ir02j902le02ml02mp02n102ne02nm02o202px02q502r402sg02t202tm02tv02v6030i031x032e033v034a034i035f035j035n036h037b038x0397039b03bh03dn03ea03f403gy03hr03hy03if03il03j903lk03pg03qv03sf03uj03vl03wa03xc03xw03yd03yl042q044x045m046b046s0492049j04b904bm04br04bw04cl04fa04g304ig04iw04jf04jp04k504n104p104q604q804qu04r004s004st04tj04v004v204vh04vn04w104wp04y104ya051u051y052l052v0538053s054f0558055d055u056q057u0587058j0594059a059m059z05a805aq05b405bf05bi05bj05bn05by05ck05d805ek05fw05gc05h105hb05hg05hu05hx05id05ii05j805jc05kd05ks05l505lj05ll05ln05m005n005n705n805nl05oq05ov05oz05p605p805pc05ph05ps05q105ro05u205we05x505y805z505zj061w062c063j064d0651065t066j068d069c069y06ao06az06bo06c106d806dv06e806g406g906gd06gt06hi06i806if06ja06je06jh06jt06l306nl06ns06qf06qh06qq06r906ss06u106ub06ug06vr06vv06w006w706wh06x106x406yn06zp0701070l07210739076c07a207as07bm07cy07eg07ej07g807h107hg07i307ie07ij07jr07kl',
+     '009g009j00ej00ht00ik00iq00oq00s400sj00xj013k0156017301f701js01lg01mg01nj01q6022e022g0233023h025u027a029k02a602db02e802hm02lj02p002yd02ys036x03b903hu03kx03mi03yo043z045y04bb04dn04go04ny04po04pz04xd04zp050a05bd05c605dx05fx05hw05i705js05k105o405pl05rh0642065q067o06fy06hf06kl06uo06wo073d0766078m07an07k0'],
+    ['0005000q000x001w002a002g003s0042004d004e004q005s006l007d007j008z009s00a500a600am00aw00b900d200d300d400ek00es00fk00fq00fr00gl00hj00ip00iw00jb00jm00kj00m400m700ma00mj00np00ny00nz00o500o900oa00ok00pa00pv00q500q600rj00rk00rm00st00sv00t400tb00tr00ua00ue00uh00w500xa00xz00zf0105010s010u011o012h012i0139013a013b01480155015s017p017v01800186018j0192019401ad01ar01b201b501ci01db01em01f801f901g701gm01h201hn01i601id01ij01im01iw01jl01jt01ju01k901l501l601lk01m001mo01ob01pe01ph01pq01pu01py01qa01qv01r601s001s801tb01tz01uu01vh01vt01wc01xn01xv01yd01yj01z501z701zm01zu021d021p021z022t023d023i024d024h025g025j0269026i027i02820287028c0298029t02a402a702ab02bk02bw02c002cc02cy02dy02ec02ei02f602fa02fe02gc02gu02hp02hu02iy02jw02jy02kd02km02kq02lp02pc02qh02qn02sj02t902ta02th02ts02tw02vp02vr02yf02yr02z3030o030z03130316031l032m032r033z034q034z03600367036r036w037l0396039m03a903ad03bf03cw03d503eh03em03fm03h203h303h603hf03ho03j503kn03l303lj03lm03lu03m103m203md03mv03na03oq03oz03ps03qf03qn03r503r703rg03rh03rk03rm03s103sn03tp03tt03u003vc03wb03ww03xy03yu03yv03zn040g040i0410041k041t042u043l043y0441044g044j044k044w044y045r047b047p0486048t04ab04d804e704ep04eu04ez04gg04i204jj04jk04jx04jz04ll04lz04mf04mv04mw04ow04qk04ql04qs04qt04rf04rh04rx04so04t504tn04tr04u904uu04v404vi04vl04vr04vs04wo04x104x304x504xh04xn04y404yi04ym04zj050x0515051e051p053l053m054q0561056s056u056z059i05cu05do05e405ec05eh05et05fn05g505gg05gu05gx05ie05j405j705jp05k505k605ld05m205m805mk05nj05nw05oj05p305pb05pd05pe05pr05q005q905qj05ql05ri05rr05ru',
+     '0008001z002m00cb00hc00jq00mp00of00qz00t900w200wo013t015t0168019s019v01al01cb01cf01it01ix01jb01pc01q201r301r901vu01vv01wo01xp0217021j0227029g02gr02h602q202q902rc02rd02vd035t035u036k0379037r039d03lz03ob03om03ph03x803yc042f043w044t045x046k0470048q048y049t04a404bd04i704k604mq04o004w504z00517055f056g05cx05em05j505on05pk'],
+    ['000o0010001i003b003g004c004u005c005g005m005o005w0069006b006n0070007v00800081008l009000a200c500ds00ee00fg00g000g100gp00hh00i600j200jw00ml00mo00pj00qa00qi00re00rt00sy00t200to00up00vs00w100w900x800xe00xs00xy00y800yv00z7011g011k012p012s0138013r014i014j014l014m014n0166016a016q0179017m017z018y019d019u01an01bz01ds01dy01e801eg01g201gg01gz01hl01i801il01k601l301la01lr01nf01nh01of01p601pz01rl01s101tf01tw01w301x301xb01xi01yl01zp01zv02050209020c020i02150218021a021k021x0223022n022r022x02460248024n024p024r0264029a029x02ak02bb02bg02bq02ca02dx02dz02e702ef02fb02fp02ft02ht02i002i602jj02lv02lz02m602mu02o002o402ot02ov02pv02pw02si02t402t602tr02ul02va02vc02vu02w102w202wd02x102yv030q032b032w033p034e035y0366036p036t037s039l039n03a103ax03d703f203gb03ge03h103hh03i703ip03jl03jw03km03l503ll03m303mc03mu03mw03no03o203oc03oi03ow03q003r103rt03sg03st03sw03t103tr03tu03uh03ui03w903wr03xa03ye03yk03zi03zr03zv03zy0408040e040m0415043t044c04500451045e045j047v048f049m04an04dm04f004fl04fu04gd04ia04if04ip04ja04jq04jt04jv04lb04n904nr04o304os04qr04r104sp04v604w004wi04xu04z104zx04zz050v0525052m052o053h0540054405530557056o0586058k058r05930599059l05c905cd05dv05g005g205g305gm05gz05hd05ix05le05mw05oa05od05oh05p105p905r505sa05sv05t2',
+     '0025005f006k009r009z00da00ia00ix00jk00m200r000s000tu00un010e012x015w018p01hb01ii01n101nn01pj01r401tj020t023n02cm02de02ev02i102jl02jq02l402on02qr02r102sa02ub039o03by03dp03hv03jf03kp03pj03qp03xx040a046q049n04e204h404kc04kn04r604sn04ue04zr050j051i05a505c205cw05gb05im05no05ok05os05qc05se05ys05zn0625063o']]}/*END*/;
+</script>
+<script id="core">
+/* The rules of the game, with no screen code. Cards are 0-51: suit = card/13 (hearts, diamonds, clubs, spades), rank = card%13 (0 is the ace, 12 the king). */
+const Core = (() => {
+  const SUITS = ['Hearts', 'Diamonds', 'Clubs', 'Spades'];
+  const RANKS = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King'];
+  const suit = c => c / 13 | 0, rank = c => c % 13, red = c => c < 26, last = a => a[a.length - 1];
+  const name = c => RANKS[rank(c)] + ' of ' + SUITS[suit(c)];
+
+  function shuffle(rnd) {
+    const d = [...Array(52).keys()];
+    for (let i = 51; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+    return d;
+  }
+  // A numbered deal always comes out the same way
+  function seeded(n) {
+    let a = n | 0;
+    return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  // down[i] is how many cards at the start of column i are still face down
+  function deal(deck, draw) {
+    const d = deck.slice(), tab = [[], [], [], [], [], [], []];
+    for (let r = 0; r < 7; r++) for (let c = r; c < 7; c++) tab[c].push(d.pop());
+    return { deck: deck.slice(), draw, stock: d, waste: [], fan: 0, found: [[], [], [], []], tab, down: [0, 1, 2, 3, 4, 5, 6], score: 0, moves: 0, passes: 0 };
+  }
+  // Rule 1: aces turned over in the deal decide what happens
+  const aces = g => g.tab.filter(t => rank(last(t)) === 0).length;
+  const verdict = n => n === 0 ? 'redeal' : n === 1 ? 'choose' : 'play';
+
+  const canFound = (g, c, f) => suit(c) === f && rank(c) === g.found[f].length;
+  // Rule 2: an empty column takes only its own king: hearts 1st, diamonds 2nd, clubs 3rd, spades 4th
+  function canTab(g, c, i) {
+    const t = g.tab[i];
+    if (!t.length) return rank(c) === 12 && suit(c) === i;
+    const top = last(t);
+    return red(top) !== red(c) && rank(top) === rank(c) + 1;
+  }
+  const pile = (g, p) => p.p === 'w' ? g.waste : p.p === 'f' ? g.found[p.i] : g.tab[p.i];
+  // from = {p:'w'|'f'|'t', i, k}, where k is the position of the lead card; to = {p:'f'|'t', i}
+  function legal(g, from, to) {
+    const a = pile(g, from), n = a.length - from.k, c = a[from.k];
+    if (n < 1 || c === undefined) return false;
+    if (from.p !== 't' && n !== 1) return false;
+    if (from.p === 't' && from.k < g.down[from.i]) return false;
+    if (from.p === to.p && from.i === to.i) return false;
+    if (to.p === 'f') return n === 1 && from.p !== 'f' && canFound(g, c, to.i);
+    return canTab(g, c, to.i);
+  }
+  const add = (g, n) => { g.score = Math.max(0, g.score + n); };
+  function move(g, from, to) {
+    if (!legal(g, from, to)) return false;
+    pile(g, to).push(...pile(g, from).splice(from.k));
+    if (to.p === 'f') add(g, 10); else if (from.p === 'w') add(g, 5); else if (from.p === 'f') add(g, -15);
+    if (from.p === 'w') g.fan = Math.min(g.waste.length, Math.max(1, g.fan - 1));
+    if (from.p === 't' && g.tab[from.i].length && g.down[from.i] === g.tab[from.i].length) { g.down[from.i]--; add(g, 5); }
+    g.moves++;
+    return true;
+  }
+  function draw(g) {
+    if (g.stock.length) {
+      const n = Math.min(g.draw, g.stock.length);
+      for (let i = 0; i < n; i++) g.waste.push(g.stock.pop());
+      g.fan = n;
+    } else if (g.waste.length) {
+      g.stock = g.waste.reverse(); g.waste = []; g.fan = 0; g.passes++;
+      if (g.draw === 1) add(g, -100); else if (g.passes > 3) add(g, -20);
+    } else return false;
+    g.moves++;
+    return true;
+  }
+  // Moves that get somewhere, best first
+  function useful(g) {
+    const out = [], src = [];
+    if (g.waste.length) src.push({ p: 'w', i: 0, k: g.waste.length - 1 });
+    g.tab.forEach((t, i) => t.length && src.push({ p: 't', i, k: t.length - 1 }));
+    for (const from of src) for (let f = 0; f < 4; f++) if (legal(g, from, { p: 'f', i: f })) out.push({ from, to: { p: 'f', i: f }, v: 100 - rank(pile(g, from)[from.k]) });
+    g.tab.forEach((t, i) => {
+      for (let k = g.down[i]; k < t.length; k++) for (let j = 0; j < 7; j++) {
+        const from = { p: 't', i, k }, to = { p: 't', i: j };
+        if (!legal(g, from, to)) continue;
+        if (k === g.down[i]) { if (k > 0) out.push({ from, to, v: 60 + k }); else if (i < 4) out.push({ from, to, v: 40 }); }
+        else if (canFound(g, t[k - 1], suit(t[k - 1]))) out.push({ from, to, v: 50 });
+      }
+    });
+    if (g.waste.length) for (let j = 0; j < 7; j++) if (legal(g, src[0], { p: 't', i: j })) out.push({ from: src[0], to: { p: 't', i: j }, v: 30 });
+    return out.sort((a, b) => b.v - a.v);
+  }
+  // True when nothing useful is on the table or anywhere in a full trip through the deck
+  function stuck(g) {
+    if (useful(g).length) return false;
+    const t = { ...g, stock: g.stock.slice(), waste: g.waste.slice() };
+    for (let i = 0, n = 2 * (t.stock.length + t.waste.length) + 4; i < n; i++) {
+      if (!draw(t)) return true;
+      if (t.waste.length) {
+        const from = { p: 'w', i: 0, k: t.waste.length - 1 };
+        for (let j = 0; j < 7; j++) if (legal(t, from, { p: 't', i: j }) || (j < 4 && legal(t, from, { p: 'f', i: j }))) return false;
+      }
+    }
+    return true;
+  }
+  const won = g => g.found.every(f => f.length === 13);
+  const easy = g => !won(g) && !g.stock.length && !g.waste.length && g.down.every((d, i) => d === 0 || !g.tab[i].length);
+  return { SUITS, RANKS, suit, rank, red, last, name, shuffle, seeded, deal, aces, verdict, canFound, canTab, pile, legal, move, draw, useful, stuck, won, easy };
+})();
+</script>
+
+<script>
+{
+const C = Core, $ = id => document.getElementById(id), root = document.documentElement, table = $('table'), KEY = 'super-solitaire-1';
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four'];
+let g = null, hist = [], secs = 0, phase = 'deal', warned = false, dealId = 0, sayT = 0;   // phase: deal, ask, play, auto, won
+const LEVELS = ['Easy', 'Medium', 'Hard', 'Expert', '“Impossible”'];
+let opt = { draw: 3, felt: 'green', level: 1 }, used = [], st = { played: 0, won: 0, run: 0, bestRun: 0, bestScore: 0, bestTime: 0, by: {} };
+const rnd = () => { try { return crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296; } catch { return Math.random(); } };
+const use = s => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s${s}"/></svg>`;
+const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+
+/* ---------- card pictures ---------- */
+const L = 28, M = 50, R = 72, PIPS = [
+  [[M, 88]], [[M, 58], [M, 118]], [[M, 56], [M, 88], [M, 120]], [[L, 58], [R, 58], [L, 118], [R, 118]],
+  [[L, 58], [R, 58], [M, 88], [L, 118], [R, 118]], [[L, 56], [R, 56], [L, 88], [R, 88], [L, 120], [R, 120]],
+  [[L, 56], [R, 56], [M, 72], [L, 88], [R, 88], [L, 120], [R, 120]], [[L, 56], [R, 56], [M, 72], [L, 88], [R, 88], [M, 104], [L, 120], [R, 120]],
+  [[L, 53], [R, 53], [L, 76], [R, 76], [M, 87], [L, 99], [R, 99], [L, 122], [R, 122]], [[L, 53], [R, 53], [M, 64], [L, 76], [R, 76], [L, 99], [R, 99], [M, 111], [L, 122], [R, 122]]];
+const pip = (s, x, y, z, f) => `<use href="#s${s}" x="${x - z / 2}" y="${y - z / 2}" width="${z}" height="${z}"${f ? ` transform="rotate(180 ${x} ${y})"` : ''}/>`;
+function court(s, r) {
+  const main = s < 2 ? '#c8202b' : '#1f3f73', deep = s < 2 ? '#8f1420' : '#142b52', gold = '#f0b72f', skin = '#f3cfae', hair = ['#7a4a21', '#b9772b', '#3a2a20', '#5b3a22'][s];
+  const hat = r === 12 ? `<path d="M32 66V48l9 8 9-13 9 13 9-8v18Z" fill="${gold}"/><path d="M32 62h36v5H32Z" fill="${main}"/><circle cx="50" cy="43" r="3" fill="${main}"/>`
+    : r === 11 ? `<path d="M35 65c2-9 8-15 15-17 7 2 13 8 15 17-9-4-21-4-30 0Z" fill="${gold}"/><circle cx="50" cy="55" r="3.500" fill="${main}"/>`
+    : `<path d="M31 65c0-12 14-18 28-15 8 2 11 8 10 15Z" fill="${main}"/><path d="M60 52c4-8 12-10 19-7-3 7-10 11-19 11Z" fill="${gold}"/><path d="M31 62h38v5H31Z" fill="${deep}"/>`;
+  const back = r === 11 ? `<path d="M31 104V78c0-22 38-22 38 0v26Z" fill="${hair}"/>` : `<path d="M34 86V70h32v16Z" fill="${hair}"/>`;
+  const beard = r === 12 ? `<path d="M37 79c2 5 7 3 13 3s11 2 13-3c0 14-5 22-13 22s-13-8-13-22Z" fill="${hair}"/><path d="M45 86c3 2 7 2 10 0" stroke="${skin}" stroke-width="2" fill="none"/>` : `<path d="M46 87c2 2 6 2 8 0" stroke="#a8483c" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  return `<g class="many"><rect x="14" y="40" width="72" height="92" rx="4" fill="${s < 2 ? '#fdeee6' : '#e8eef8'}"/>${back}
+  <path d="M14 132v-12c4-15 18-20 36-20s32 5 36 20v12Z" fill="${main}"/><path d="M50 100 36 103l14 29 14-29Z" fill="${gold}"/><path d="M14 132v-12c2-7 6-12 12-15l4 27ZM86 132v-12c-2-7-6-12-12-15l-4 27Z" fill="${deep}"/>
+  <path d="M44 90h12v11l-6 7-6-7Z" fill="#e0b592"/><ellipse cx="50" cy="78" rx="13" ry="16" fill="${skin}"/><circle cx="45" cy="76" r="1.700"/><circle cx="55" cy="76" r="1.700"/>${beard}${hat}
+  <g fill="#fff">${pip(s, 50, 121, 15)}</g><rect x="14" y="40" width="72" height="92" rx="4" fill="none" stroke="${deep}" stroke-width="1.500"/></g>`;
+}
+function face(c) {
+  const s = C.suit(c), r = C.rank(c), ink = s < 2 ? '#c8202b' : '#1b1b1b', lab = ['A', 2, 3, 4, 5, 6, 7, 8, 9, 10, 'J', 'Q', 'K'][r];
+  const mid = r > 9 ? court(s, r) : `<g class="many">${PIPS[r].map(([x, y]) => pip(s, x, y, r === 0 ? 58 : r > 7 ? 21 : 24, r && y > 90)).join('')}</g>`;
+  return `<svg class="f" viewBox="0 0 100 140"><rect width="100" height="140" rx="6.500" fill="#fff"/><g fill="${ink}"><text x="6" y="30" font-size="33" font-weight="700" font-family="Segoe UI,system-ui,sans-serif"${r === 9 ? ' textLength="34" lengthAdjust="spacingAndGlyphs"' : ''}>${lab}</text>${pip(s, r === 9 ? 54 : r === 11 || r === 12 ? 46 : 42, 19, 23)}${mid}<g class="one">${pip(s, 50, 90, 66)}</g></g></svg>`;
+}
+const BACK = `<svg class="b" viewBox="0 0 100 140"><rect width="100" height="140" rx="6.500" fill="#fff"/><rect x="5" y="5" width="90" height="130" rx="4" fill="url(#lat)"/><rect x="9" y="9" width="82" height="122" rx="3" fill="none" stroke="#ffffffb3" stroke-width="1.500"/></svg>`;
+const els = [...Array(52).keys()].map(c => {
+  const e = document.createElement('div'); e.className = 'card'; e.dataset.c = c; e.innerHTML = `<i>${face(c)}${BACK}</i>`; table.append(e); return e;
+});
+const slot = (id, html, label) => { const e = document.createElement(id === 'stock' ? 'button' : 'div'); e.className = 'slot'; e.id = id; e.innerHTML = html; if (label) e.setAttribute('aria-label', label); table.prepend(e); return e; };
+const sStock = slot('stock', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5M17.500 3v4.500H13"/></svg>', 'Deck');
+const sFound = [0, 1, 2, 3].map(i => slot('f' + i, use(i), C.SUITS[i] + ' pile'));
+const sTab = [0, 1, 2, 3, 4, 5, 6].map(i => slot('t' + i, i < 4 ? 'K' + use(i) : '', i < 4 ? 'Column ' + (i + 1) + ', for the King of ' + C.SUITS[i] : 'Column ' + (i + 1)));
+sTab.slice(4).forEach(e => e.classList.add('shut'));
+
+/* ---------- layout ---------- */
+let D = {};
+function measure() {
+  const W = table.clientWidth, H = table.clientHeight, thin = W < 600, f = thin ? .07 : .15, pad = thin ? 8 : 20;
+  const cw = Math.max(34, Math.min((W - 2 * pad) / (7 + 6 * f), (H - pad) / 5, 176)), ch = cw * 1.4, x0 = (W - cw * (7 + 6 * f)) / 2;
+  D = { W, H, cw, ch, x: i => x0 + i * cw * (1 + f), y: pad * .7, ty: pad * .7 + ch + Math.max(12, ch * .13) };
+  table.style.setProperty('--cw', cw + 'px'); table.style.setProperty('--ch', ch + 'px'); table.classList.toggle('small', cw < 74);
+  const put = (e, x, y) => { e.style.left = x + 'px'; e.style.top = y + 'px'; };
+  put(sStock, D.x(0), D.y); sFound.forEach((e, i) => put(e, D.x(3 + i), D.y)); sTab.forEach((e, i) => put(e, D.x(i), D.ty));
+}
+function place(c, x, y, z, up, play) {
+  const e = els[c], t = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  if (e._t !== t) { if (e._t) { e.style.zIndex = 1000 + z; clearTimeout(e._z); e._z = setTimeout(() => e.style.zIndex = z, 210); } else e.style.zIndex = z; e.style.transform = e._t = t; }
+  else if (!e._z || +e.style.zIndex < 1000) e.style.zIndex = z;
+  e._x = x; e._y = y; e.classList.toggle('up', up); e.classList.toggle('play', play);
+  if (play) { e.tabIndex = 0; e.setAttribute('role', 'button'); } else { e.removeAttribute('tabindex'); e.removeAttribute('role'); }
+  if (up) { e.setAttribute('aria-label', C.name(c)); e.removeAttribute('aria-hidden'); } else e.setAttribute('aria-hidden', 'true');
+}
+function draw() {
+  if (!g) return;
+  g.stock.forEach((c, i) => { const o = Math.floor(i / 8) * 1.2; place(c, D.x(0) + o, D.y + o * .6, i, false, false); els[c].style.cursor = 'pointer'; });
+  const n = g.waste.length, fan = Math.min(g.fan, n);
+  g.waste.forEach((c, i) => { const k = Math.max(0, i - (n - fan)); place(c, D.x(1) + k * D.cw * .5, D.y, i, true, i === n - 1); els[c].style.cursor = ''; });
+  g.found.forEach((f, i) => f.forEach((c, k) => { place(c, D.x(3 + i), D.y, k, true, k === f.length - 1); els[c].style.cursor = ''; }));
+  g.tab.forEach((t, i) => {
+    // a long column closes up its face-down cards first, then its face-up ones
+    const room = D.H - D.ty - D.ch - 6, nd = Math.min(g.down[i], t.length - 1), nu = Math.max(0, t.length - 1 - nd);
+    const dn = nd ? Math.max(D.ch * .035, Math.min(D.ch * .11, (room - nu * D.ch * .27) / nd)) : 0, upw = nu ? Math.min(D.ch * .27, (room - nd * dn) / nu) : 0;
+    let y = D.ty;
+    t.forEach((c, k) => { place(c, D.x(i), y, k + 1, k >= g.down[i], k >= g.down[i]); els[c].style.cursor = ''; y += k < g.down[i] ? dn : upw; });
+  });
+  $('mode').textContent = (g.level === undefined ? '' : LEVELS[g.level] + ', ') + 'Deal ' + g.draw;
+  $('score').textContent = g.score.toLocaleString(); $('moves').textContent = g.moves; $('time').textContent = clock(secs);
+  $('bund').disabled = phase !== 'play' || !hist.length; $('bhin').disabled = phase !== 'play';
+  sStock.setAttribute('aria-label', g.stock.length ? 'Deck, ' + g.stock.length + ' cards left' : 'Turn the deck over');
+}
+function say(t, ms = 3200) { $('say').textContent = t; $('say').classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => $('say').classList.remove('on'), ms); }
+const hush = () => $('say').classList.remove('on');
+
+/* ---------- saving ---------- */
+const pack = () => ({ g, hist: hist.slice(-150), secs, phase: phase === 'auto' ? 'play' : phase, opt, st, used });
+function save() { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch {} }
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+
+/* ---------- dealing: rule 1 ---------- */
+function pick(two) {
+  const all = DEALS[opt.draw][opt.level][two].match(/.{4}/g), fresh = all.filter(d => !used.includes(d)), from = fresh.length ? fresh : all;
+  const d = from[Math.floor(rnd() * from.length)];
+  used = used.filter(u => u !== d).concat(d).slice(-1500);
+  return parseInt(d, 36);
+}
+function newDeal(tries = 0) {
+  const id = ++dealId;
+  let deck = C.shuffle(rnd); const shown = C.aces(C.deal(deck, 3));
+  if (shown) deck = C.shuffle(C.seeded(pick(shown > 1 ? 1 : 0)));   // the shuffle decides how many aces show; the level decides which deal
+  g = C.deal(deck, opt.draw); g.level = opt.level; hist = []; secs = 0; warned = false; phase = 'deal'; $('ask').hidden = true;
+  draw(); const n = C.aces(g), v = C.verdict(n);
+  if (v === 'redeal') { say('No aces showing, so the cards are being dealt again.', 5000); setTimeout(() => id === dealId && newDeal(tries + 1), tries ? 850 : 1400); return; }
+  if (v === 'choose') { hush(); phase = 'ask'; $('ask').hidden = false; $('playon').focus({ preventScroll: true }); }
+  else { phase = 'play'; say(WORDS[n] + ' aces showing, so you have to play this one.', 4500); }
+  draw(); save();
+}
+$('playon').onclick = () => { $('ask').hidden = true; phase = 'play'; draw(); save(); };
+$('again').onclick = () => newDeal();
+
+/* ---------- playing ---------- */
+const keep = () => hist.push(JSON.stringify(g));
+function after() {
+  draw(); save();
+  if (C.won(g)) return win();
+  if (C.easy(g)) { phase = 'auto'; draw(); return setTimeout(finish, 260); }
+  if (!warned && C.stuck(g)) { warned = true; setTimeout(() => phase === 'play' && !$('dlg').open && C.stuck(g) && noMoves(), 500); }
+}
+function go(from, to) { const s = JSON.stringify(g); if (!C.move(g, from, to)) return false; hist.push(s); warned = false; hush(); after(); return true; }
+function turn() { if (phase !== 'play') return; const s = JSON.stringify(g); if (C.draw(g)) { hist.push(s); hush(); after(); } }
+function undo() { if (phase !== 'play' || !hist.length) return; g = JSON.parse(hist.pop()); warned = false; hush(); draw(); save(); }
+function finish() {
+  if (phase !== 'auto') return;
+  const m = C.useful(g).find(m => m.to.p === 'f');
+  if (!m) { phase = 'play'; return draw(); }
+  C.move(g, m.from, m.to); draw(); if (C.won(g)) win(); else setTimeout(finish, 90);
+}
+function where(c) {
+  if (C.last(g.waste) === c) return { p: 'w', i: 0, k: g.waste.length - 1 };
+  for (let i = 0; i < 4; i++) if (C.last(g.found[i]) === c) return { p: 'f', i, k: g.found[i].length - 1 };
+  for (let i = 0; i < 7; i++) { const k = g.tab[i].indexOf(c); if (k >= g.down[i]) return { p: 't', i, k }; }
+  return null;
+}
+function best(from) {
+  const c = C.pile(g, from)[from.k];
+  if (from.p !== 'f' && C.legal(g, from, { p: 'f', i: C.suit(c) })) return { p: 'f', i: C.suit(c) };
+  for (let i = 0; i < 7; i++) if (C.legal(g, from, { p: 't', i })) return { p: 't', i };
+  return null;
+}
+const nth = ['first', 'second', 'third', 'fourth'];
+const kingHome = c => `The ${C.name(c)} can only go in the ${nth[C.suit(c)]} column`;
+function shake(c) { const e = els[c]; e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); setTimeout(() => e.classList.remove('no'), 300); }
+function tap(c) {
+  const from = where(c); if (!from || phase !== 'play') return;
+  const to = best(from); if (to) return go(from, to);
+  shake(c);
+  if (C.rank(c) === 12 && from.p !== 'f') { const s = C.suit(c); say(from.p === 't' && from.i === s && from.k === 0 ? `The ${C.name(c)} is already in its own column.` : kingHome(c) + ', and that isn’t empty yet.'); }
+}
+function refuse(from, to) {
+  const c = C.pile(g, from)[from.k], king = C.rank(c) === 12, no = king ? 'King can’t go here. ' : '';
+  if (to.p === 'f') {
+    if (C.suit(c) !== to.i) say(`${no}That pile is for ${C.SUITS[to.i]}.`);
+    else if (king) say(no + 'This pile needs its queen first.');
+    return;
+  }
+  if (king && from.p === 't' && from.i === C.suit(c) && !from.k) return say(no + 'It’s already in its own column.');
+  if (king) return say(no + kingHome(c) + (g.tab[C.suit(c)].length ? ', once it’s empty.' : '.'), 5000);
+  if (g.tab[to.i].length) return;
+  say(to.i < 4 ? `Only the King of ${C.SUITS[to.i]} can go in that empty column.` : 'No card can go in an empty fifth, sixth or seventh column.');
+}
+
+/* ---------- mouse and touch ---------- */
+let drag = null;
+table.addEventListener('pointerdown', e => {
+  if (e.button || drag || phase !== 'play') return;
+  const el = e.target.closest('.card'); if (!el) return;
+  const c = +el.dataset.c;
+  if (g.stock.includes(c)) { e.preventDefault(); return turn(); }
+  const from = where(c); if (!from) return;
+  e.preventDefault(); el.focus({ preventScroll: true });
+  drag = { id: e.pointerId, c, from, x: e.clientX, y: e.clientY, cards: C.pile(g, from).slice(from.k), on: false };
+  try { table.setPointerCapture(e.pointerId); } catch {}
+});
+table.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.on) { if (Math.hypot(dx, dy) < 6) return; drag.on = true; }
+  drag.cards.forEach((c, i) => { const el = els[c]; clearTimeout(el._z); el.classList.add('drag'); el.style.zIndex = 2000 + i; el.style.transform = `translate(${el._x + dx}px,${el._y + dy}px)`; });
+});
+function drop(e, cancel) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  if (!d.on) return cancel ? undefined : tap(d.c);
+  const lead = els[d.c], x = lead._x + e.clientX - d.x, y = lead._y + e.clientY - d.y;
+  d.cards.forEach(c => { els[c].classList.remove('drag'); els[c]._t = 'x'; });
+  let top = null, area = D.cw * D.ch * .08;
+  const test = (px, py, h, to) => { const a = Math.max(0, Math.min(x, px) + D.cw - Math.max(x, px)) * Math.max(0, Math.min(y + D.ch, py + h) - Math.max(y, py)); if (a > area && !(to.p === d.from.p && to.i === d.from.i)) { area = a; top = to; } };
+  if (!cancel) {
+    g.found.forEach((_, i) => test(D.x(3 + i), D.y, D.ch, { p: 'f', i }));
+    g.tab.forEach((t, i) => { const l = C.last(t), py = l === undefined ? D.ty : els[l]._y; test(D.x(i), D.ty, py - D.ty + D.ch, { p: 't', i }); });
+  }
+  if (top && go(d.from, top)) return;
+  if (top) refuse(d.from, top);
+  draw();
+}
+table.addEventListener('pointerup', e => drop(e)); table.addEventListener('pointercancel', e => drop(e, true));
+sStock.onclick = turn;
+addEventListener('keydown', e => {
+  if ($('dlg').open) return;
+  const k = e.key.toLowerCase(), card = document.activeElement?.closest?.('.card');
+  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undo(); }
+  else if (e.ctrlKey || e.metaKey || e.altKey) return;
+  else if ((k === 'enter' || k === ' ') && card) { e.preventDefault(); tap(+card.dataset.c); }
+  else if (k === 'h') hint(); else if (k === 'd') turn(); else if (k === 'n' || k === 'f2') askNew();
+});
+
+/* ---------- hints ---------- */
+function hint() {
+  if (phase !== 'play') return;
+  const m = C.useful(g)[0], glow = e => { e.classList.remove('tip'); void e.offsetWidth; e.classList.add('tip'); setTimeout(() => e.classList.remove('tip'), 1700); };
+  if (m) { C.pile(g, m.from).slice(m.from.k).forEach(c => glow(els[c])); const t = C.last(C.pile(g, m.to)); glow(t === undefined ? (m.to.p === 'f' ? sFound : sTab)[m.to.i] : els[t]); return; }
+  if (C.stuck(g)) return noMoves();
+  glow(g.stock.length ? els[C.last(g.stock)] : sStock); say(g.stock.length ? 'Turn over the deck.' : 'Go through the deck again.');
+}
+
+/* ---------- dialogs ---------- */
+let acts = {};
+function dialog(title, body, buttons) {
+  acts = {}; const d = $('dlg');
+  $('dform').innerHTML = `<h2 id="dlgh">${title}</h2>${body}<div class="row">${buttons.map(([t, f, main], i) => { acts['a' + i] = f; return `<button class="btn${main ? ' main' : ''}" value="a${i}"${main ? ' autofocus' : ''}>${t}</button>`; }).join('')}</div>`;
+  d.returnValue = ''; if (!d.open) d.showModal(); d.scrollTop = 0;
+}
+$('dlg').addEventListener('close', () => { const f = acts[$('dlg').returnValue]; acts = {}; f?.(); });
+const tally = w => { if (g.level === undefined) return; const k = g.draw + '-' + g.level, b = st.by[k] || [0, 0]; st.by[k] = [b[0] + 1, b[1] + w]; };
+const lose = () => { st.played++; st.run = 0; tally(0); };
+const rad = (n, v, t) => `<label><input type="radio" name="${n}" id="${n}-${v}" value="${v}"${String(opt[n]) === String(v) ? ' checked' : ''}>${t}</label>`;
+const HOW = ['A good chance of winning.', 'Winnable, with some care.', 'Needs good planning.', 'Very few ways to win.', 'A computer player never won these in 2,000 tries each, but every one can be won.'];
+const choices = () => `<fieldset><legend>Deal</legend><div class="seg">${rad('draw', 1, 'Deal 1')}${rad('draw', 3, 'Deal 3')}</div></fieldset>
+  <fieldset><legend>Level</legend><div class="seg lv">${LEVELS.map((l, i) => rad('level', i, l)).join('')}</div><p class="soft" id="how">${HOW[opt.level]}</p></fieldset>`;
+function askNew() {
+  if (phase === 'deal' || phase === 'auto') return;
+  const on = phase === 'play', n = C.aces({ tab: C.deal(g.deck, 3).tab });
+  dialog('New game', choices() + (on ? `<p>${n > 1 && !g.moves ? `This deal has ${WORDS[n].toLowerCase()} aces showing, so the rules say you have to play it. ` : ''}Starting a new game counts this one as a loss.</p>` : ''),
+    [['New game', () => { if (on) lose(); newDeal(); }, true], ...(on ? [['Keep playing', null], ['Replay this deal', () => { const l = g.level; g = C.deal(g.deck, g.draw); g.level = l; hist = []; secs = 0; warned = false; draw(); save(); }]] : [['Cancel', null]])]);
+}
+function noMoves() {
+  dialog('No moves left', `<p>There doesn’t seem to be a useful move on the table or in the deck. ${g.level === undefined ? 'You' : 'This deal can be won, so you'} can go back and try another way.</p>`,
+    [['Undo', undo, true], ['Look again', null], ['New game', () => { lose(); newDeal(); }]]);
+}
+function rules() {
+  dialog('How to play Super Solitaire', `<p>Move all 52 cards to the four piles at the top right, each suit from ace up to king. In the columns, build down in alternating red and black.</p>
+  <section><h3>The deal</h3><ul><li>No aces showing: the cards are dealt again automatically.</li><li>One ace showing: play on, or deal again.</li><li>Two or more aces showing: you have to play it.</li></ul></section>
+  <section><h3>The kings</h3><p>An empty column takes only its own king. A king dealt somewhere else stays put until its own column is empty.</p></section>
+  <div class="kings">${[0, 1, 2, 3].map(i => `<span${i < 2 ? ' class="r"' : ''}>K${use(i)}</span>`).join('')}${[5, 6, 7].map(() => '<span class="n">No king</span>').join('')}</div>
+  <section><h3>Levels</h3><p>Every deal at every level can be won, even “Impossible”. The higher the level, the fewer ways there are to do it.</p></section>
+  <section><h3>The four piles</h3><p>From left to right: Hearts, Diamonds, Clubs, Spades.</p></section>
+  <section><h3>Moving cards</h3><p>Drag a card, or click it to send it to the first place it fits. Click the deck to turn over ${g.draw === 3 ? 'three cards' : 'one card'}. You can go through the deck as often as you like.</p></section>
+  <p class="soft">Score: 10 for each card on a pile, 5 for playing a card from the deck, 5 for turning over a card in a column. Taking a card back off a pile costs 15. Going through the deck again costs 100 in Deal 1, or 20 after the third time in Deal 3.</p>
+  <p><strong>Super Solitaire was developed from an idea by Geoff Green.</strong></p>`, [['Close', null, true]]);
+}
+function options() {
+  dialog('Options', `${choices()}<p class="soft">Changes to the deal and level start with the next game.</p>
+  <fieldset><legend>Table</legend><div class="seg three">${rad('felt', 'green', 'Green')}${rad('felt', 'blue', 'Blue')}${rad('felt', 'red', 'Red')}</div></fieldset>`, [['Done', null, true]]);
+}
+$('dform').addEventListener('change', e => {
+  if (e.target.name === 'draw') opt.draw = +e.target.value;
+  if (e.target.name === 'level') { opt.level = +e.target.value; $('how').textContent = HOW[opt.level]; }
+  if (e.target.name === 'felt') { opt.felt = e.target.value; root.dataset.felt = opt.felt; }
+  save();
+});
+const statBody = () => `<div class="stats">${[['Games played', st.played], ['Games won', st.won], ['Win rate', st.played ? Math.round(100 * st.won / st.played) + '%' : '-'], ['Best score', st.bestScore ? st.bestScore.toLocaleString() : '-'], ['Fastest win', st.bestTime ? clock(st.bestTime) : '-'], ['Longest winning run', st.bestRun]].map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join('')}</div>`;
+const cell = k => st.by[k] ? st.by[k][1] + ' of ' + st.by[k][0] : '-';
+function stats() {
+  dialog('Statistics', statBody() + `<table><thead><tr><th>Wins by level</th><th>Deal 1</th><th>Deal 3</th></tr></thead><tbody>${LEVELS.map((l, i) => `<tr><td>${l}</td><td>${cell('1-' + i)}</td><td>${cell('3-' + i)}</td></tr>`).join('')}</tbody></table>`, [['Close', null, true], ['Reset', () => dialog('Reset statistics?', '<p>This clears every win, loss and best score.</p>', [['Keep them', null, true], ['Reset', () => { st = { played: 0, won: 0, run: 0, bestRun: 0, bestScore: 0, bestTime: 0, by: {} }; save(); }]])]]);
+}
+
+/* ---------- winning ---------- */
+function win() {
+  if (phase === 'won') return;
+  phase = 'won'; const bonus = secs >= 30 ? Math.floor(700000 / secs) : 0; g.score += bonus;
+  st.played++; st.won++; st.run++; tally(1); st.bestRun = Math.max(st.bestRun, st.run); st.bestScore = Math.max(st.bestScore, g.score); st.bestTime = st.bestTime ? Math.min(st.bestTime, secs) : secs;
+  draw(); save();
+  const done = () => dialog('You won!', `<p>${g.score.toLocaleString()} points in ${clock(secs)}${bonus ? `, including a time bonus of ${bonus.toLocaleString()}` : ''}.</p>${statBody()}`, [['New game', () => newDeal(), true], ['Close', null]]);
+  if (calm.matches) return done();
+  const id = dealId, fly = []; let n = 0, t0 = performance.now(), next = 0, prev = t0;
+  requestAnimationFrame(function step(t) {
+    if (id !== dealId) return;
+    const dt = Math.min(.04, (t - prev) / 1000); prev = t;
+    if (n < 52 && t - t0 > next) { const c = (n % 4) * 13 + 12 - (n / 4 | 0), e = els[c]; e.classList.add('drag'); e.style.zIndex = 3000 + n; fly.push({ e, x: e._x, y: e._y, u: (Math.random() < .7 ? -1 : 1) * D.cw * (1.5 + Math.random() * 3), v: -Math.random() * D.ch }); n++; next += 75; }
+    for (const p of fly) { p.v += D.ch * 9 * dt; p.x += p.u * dt; p.y += p.v * dt; if (p.y > D.H - D.ch && p.v > 0) { p.y = D.H - D.ch; p.v *= -.78; } p.e.style.transform = `translate(${p.x}px,${p.y}px)`; }
+    if (t - t0 < 6200) return requestAnimationFrame(step);
+    els.forEach(e => { e.classList.remove('drag'); e._t = 'x'; }); draw(); done();
+  });
+}
+
+/* ---------- start ---------- */
+$('bnew').onclick = $('mode').onclick = askNew; $('bopt').onclick = options; $('brul').onclick = rules; $('bsta').onclick = stats; $('bhin').onclick = hint; $('bund').onclick = undo;
+setInterval(() => { if (phase === 'play' && g?.moves && !document.hidden && !$('dlg').open) { secs++; $('time').textContent = clock(secs); if (secs % 10 === 0) save(); } }, 1000);
+const sized = new ResizeObserver(() => { measure(); draw(); });
+function start(data) {
+  const s = data?.g ? data : load();
+  if (s?.opt) opt = { ...opt, ...s.opt }; if (s?.st) st = { ...st, ...s.st }; if (s?.used) used = s.used;
+  root.dataset.felt = opt.felt; measure();
+  if (s?.g && (s.phase === 'play' || s.phase === 'ask')) { g = s.g; hist = s.hist || []; secs = s.secs || 0; phase = s.phase; $('ask').hidden = phase !== 'ask'; draw(); } else newDeal();
+  sized.observe(table);
+}
+window.claude?.hot?.snapshot(pack);
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
