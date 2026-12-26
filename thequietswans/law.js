@@ -1,7 +1,7 @@
 /* The Quiet Swans - the law, done properly: you are arrested for what you did, by somebody who walks round walls and cars, and the town's own characters are solid. */
 const POLICE=occupied.find(b=>b.n==='Police Station'),haddon=()=>{const m=(crewFor(POLICE)||[]).find(m=>m.cop);return m||{sp:SGTSP};};
 /* ---------- what it is about: the worst thing you did since the last time they were calm ---------- */
-const CRIME={gun:6,run:5,cop:4,steal:3,fight:2,drive:1,noise:0},CRX=[['gun',/shot|gunfire/],['run',/run someone down/],['steal',/driver is ringing/],['fight',/punch-up/],['drive',/driving|weaving|somebody.s car/],['noise',/knocking/]];
+const CRIME={gun:6,run:5,cop:4,steal:3,fight:2,glass:1.5,drive:1,noise:0},CRX=[['gun',/shot|gunfire/],['run',/run someone down/],['glass',/smashed|on a car\.|on a police car|station window/],['steal',/driver is ringing/],['fight',/punch-up/],['drive',/driving|weaving|somebody.s car/],['noise',/knocking/]];
 const blame=k=>{if(k in CRIME&&(!(G.crime in CRIME)||CRIME[k]>=CRIME[G.crime]))G.crime=k;};
 {const h0=heat;heat=function(n,why){if(why){const q=CRX.find(c=>c[1].test(why));if(q)blame(q[0]);}h0(n,why);};}
 const CHARGE={gun:f=>[`Firing a gun in the main street. Sergeant Haddon reads the charge twice, because she can\u2019t believe it. The fine is $${f}.`,`\u201CSomebody could have been killed.\u201D Sergeant Haddon doesn\u2019t raise her voice, which is worse. It costs you $${f}.`],
@@ -10,9 +10,10 @@ const CHARGE={gun:f=>[`Firing a gun in the main street. Sergeant Haddon reads th
  steal:f=>[`\u201CThat wasn\u2019t yours, was it?\u201D Sergeant Haddon keeps the keys and takes $${f}.`,`Car theft. Sergeant Haddon rings the owner while you sit there and listen. The fine is $${f}.`],
  fight:f=>[`Fighting in public. Sergeant Haddon asks who started it, and she already knows. The fine is $${f}.`,`\u201CUse your words,\u201D says Sergeant Haddon, writing down yours. It costs you $${f}.`],
  drive:f=>[`Sergeant Haddon gives you $${f} worth of fine and a long lecture about seat belts.`,`Dangerous driving. Sergeant Haddon draws you a diagram of a road. The fine is $${f}.`],
+ glass:f=>[`Sergeant Haddon tips the bits of glass out of your cuffs into a jar and writes your name on it. The fine is $${f}.`,`\u201CIt\u2019s a car. It isn\u2019t a trampoline and it isn\u2019t a window display.\u201D Sergeant Haddon says that covers most of it. It costs you $${f}.`,`Wilful damage. Sergeant Haddon reads out the glazier\u2019s quote, line by line, with the GST. The fine is $${f}.`],
  noise:f=>[`Disturbing the peace. Sergeant Haddon whispers the whole interview to make a point. The fine is $${f}.`],
  other:f=>[`Sergeant Haddon writes it all down in very small handwriting. The fine is $${f}. You are out in time for tea.`]};
-const PARTING={gun:['No more guns. I mean it.','I\u2019m keeping the lot. Go home.'],run:['Slow. Down.','Go and say sorry to them.'],cop:['Next time you want my attention, ring the bell.','That\u2019s one free one. There isn\u2019t a second.','Mind the step. I had to mind yours.'],steal:['Try walking next time.','There\u2019s a taxi rank at the station. Use it.'],fight:['Keep your hands in your pockets.','Walk away. It\u2019s free.'],drive:['The brake is the big one.','Try walking next time.'],noise:['Shh.'],other:['Off you go. Mind the step.','See you Thursday, probably.','And tuck your shirt in.']};
+const PARTING={gun:['No more guns. I mean it.','I\u2019m keeping the lot. Go home.'],run:['Slow. Down.','Go and say sorry to them.'],cop:['Next time you want my attention, ring the bell.','That\u2019s one free one. There isn\u2019t a second.','Mind the step. I had to mind yours.'],steal:['Try walking next time.','There\u2019s a taxi rank at the station. Use it.'],fight:['Keep your hands in your pockets.','Walk away. It\u2019s free.'],drive:['The brake is the big one.','Try walking next time.'],glass:['Glass goes in the recycling, not on the footpath.','Look, don\u2019t touch.','Feet on the ground. Both of them.'],noise:['Shh.'],other:['Off you go. Mind the step.','See you Thursday, probably.','And tuck your shirt in.']};
 const arrestLine=f=>pick((CHARGE[G.crime]||CHARGE.other)(f));
 /* ---------- seeing and walking in a straight line ---------- */
 const openAir=(x,y)=>inMap(x,y)&&!occ[idx(x,y)]&&!wet(groundAt(x,y))&&(!solid[idx(x,y)]||solid[idx(x,y)]===2),clearLine=(ax,ay,bx,by)=>{const d=hyp(bx-ax,by-ay),n=Math.ceil(d/.3)||1,a=!!roomAt(ax,ay);for(let i=0;i<=n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n;if(!!roomAt(x,y)!==a||!a&&!openAir(x,y)||a&&!free(x,y,.15))return 0;}return 1;};
@@ -30,12 +31,13 @@ function besideCar(c,x,y,not){let b=null,bd=1e9;for(const q of[1,-1])for(const[o
    // only a fence in the way: give it a moment, then she comes over it
    cop.wall=(cop.wall||0)+1;if(!bld&&cop.wall>2)for(let r=2.2;r>.8&&!over;r-=.2){const l=hyp(cop.x-S.x,cop.y-S.y)||1,q=[S.x+(cop.x-S.x)/l*r,S.y+(cop.y-S.y)/l*r];if(free(...q)&&clearLine(...q,S.x,S.y))over=q;}
    if(!bld&&cop.wall>2)for(let r=1.6;r>.9&&!over;r-=.3)for(let k=0;k<12&&!over;k++){const q=[S.x+Math.sin(k*TAU/12)*r,S.y+Math.cos(k*TAU/12)*r];if(free(...q)&&!roomAt(...q)&&clearLine(...q,S.x,S.y))over=q;}if(!over){cop.near=0;return;}}
-  if(inn&&inn!==POLICE){if(cop)cop.near=0;return;}
+  if(inn&&inn!==POLICE&&!over){if(cop)cop.near=0;return;}
   if(G.cine||!inn&&!cop)return b1();G.cuff=0;G.guardT=0;G.gest=null;
   const lv=Math.max(G.heat,.3),car=G.car,P=cop&&!inn?{...cop,v:0,cop:1,empty:1}:null;
   if(car){if(car.taxi){G.car=null;taxiFree(car);}else{const sd=[-1,1].find(q=>stepClear(car,q));G.car=null;car.v=0;car.use='drive';car.name=car.name||'Car';parked.push(add(car));carCells(car,2);const p=sd?byCar(car,sd,1.75,-.5):besideCar(car,S.x,S.y);S.x=p[0];S.y=p[1];}}
   $('heat').hidden=true;$('toast').className='';const me={x:S.x,y:S.y,a:G.a,ph:0,v:0};let b,way=[],m=null;
-  if(inn){m=haddon();b={x:m.x??S.x+1,y:m.y??S.y,a:m.a||0,sp:m.sp,ph:0,v:0};m.off=1;m.held=12;cop=null;}
+  if(inn&&over){b={x:over[0],y:over[1],a:Math.atan2(S.x-over[0],S.y-over[1]),sp:OFFSP,ph:0,v:0};cop=null;}
+  else if(inn){m=haddon();b={x:m.x??S.x+1,y:m.y??S.y,a:m.a||0,sp:m.sp,ph:0,v:0};m.off=1;m.held=12;cop=null;}
   else{// step out of whichever side of the car has room, and walk round it, never through it
     let sd=0,bd=1e9;for(const q of[-1,1]){if(!stepClear(P,q))continue;const p=byCar(P,q,1.5,0),d=hyp(p[0]-S.x,p[1]-S.y);if(d<bd){bd=d;sd=q;}}cop=null;const tight=!sd||!!over;if(!sd)sd=(S.x-P.x)*Math.cos(P.a)-(S.y-P.y)*Math.sin(P.a)<0?1:-1;
     const o=over||(tight?besideCar(P,S.x,S.y):byCar(P,sd,1.45,.2));b={x:o[0],y:o[1],a:P.a,sp:OFFSP,ph:0,v:0};if(onCar(P,me.x,me.y)){const p=tight?besideCar(P,me.x,me.y,[b.x,b.y]):byCar(P,sd,1.7,-.4);me.x=p[0];me.y=p[1];}

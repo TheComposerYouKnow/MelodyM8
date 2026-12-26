@@ -1,7 +1,7 @@
 /* The Quiet Swans - the chase. Five stars, more than one police car, officers who get out and run, and a fair chance of getting away: they only know what they can see. */
 const PC=[],BLOCKS=[],HELI={on:0,x:0,y:0,h:60,a:0,rot:0,out:0};G.last=null;G.lostT=0;G.seenT=0;G.starT=0;
 const stars=()=>G.heat<.95?0:clamp(Math.floor(G.heat+.05),1,5),
- NCAR=[0,1,2,3,4,5],TOPV=[0,24.5,26.5,28.5,30.5,33],LOSE=[0,10,15,21,28,36],
+ NCAR=[0,1,2,3,5,6],NBIKE=[0,0,0,1,2,2],TOPV=[0,24.5,26.5,28.5,30.5,33],LOSE=[0,10,15,21,28,36],
  onFoot=()=>PC.filter(c=>c.off).length;
 /* nothing but open air between two points: walls and buildings hide you, fences and cars don't */
 const sightTo=(ax,ay,bx,by)=>{const d=hyp(bx-ax,by-ay),n=Math.ceil(d/1.6)||1;for(let i=1;i<n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n;if(inMap(x,y)&&occ[idx(x,y)])return 0;}return 1;};
@@ -11,9 +11,9 @@ const copSees=c=>{if(G.inB)return 0;const o=c.off||c,d=hyp(o.x-S.x,o.y-S.y);retu
 /* ---------- arriving ---------- */
 function freshCop(x,y,a){return{x,y,a,v:0,k:'sedan',c:'#f2f3f5',cop:1,hp:1e9,s:0,re:0,lat:0,pl:Math.random()*99|0,arm:190,seen:0,wail:Math.random()*.6};}
 spawnCop=function(){if(!G.last)G.last=[S.x,S.y];const n=PC.filter(c=>!c.block).length;if(n>=NCAR[Math.max(1,stars())])return;let b=null;const{X,Y,ok}=NET;for(let k=0;k<500;k++){const i=Math.random()*X.length|0,d=hyp(X[i]-S.x,Y[i]-S.y);if(!ok[i]||d<100||d>270||PC.some(c=>hyp(c.x-X[i],c.y-Y[i])<25)||d<170&&seen(X[i],Y[i])&&sightTo(X[i],Y[i],S.x,S.y))continue;const q=Math.abs(d-150);if(!b||q<b[1])b=[i,q];if(k>120&&b)break;}
- if(!b)return;const i=b[0],p=netPath(i,NET.near(...G.last));if(!p||p.length<2)return;const a=Math.atan2(X[p[1]]-X[i],Y[p[1]]-Y[i]),o=laneT(NET.W[i]);const c=freshCop(X[i]+Math.cos(a)*o,Y[i]-Math.sin(a)*o,a);c.v=12;PC.push(c);if(!cop)cop=c;};
+ if(!b)return;const i=b[0],p=netPath(i,NET.near(...G.last));if(!p||p.length<2)return;const a=Math.atan2(X[p[1]]-X[i],Y[p[1]]-Y[i]),o=laneT(NET.W[i]);const c=freshCop(X[i]+Math.cos(a)*o,Y[i]-Math.sin(a)*o,a);if(PC.filter(q=>q.k==='moto').length<NBIKE[stars()])Object.assign(c,{k:'moto',c:'#f4f5f6',lon:1});c.v=12;PC.push(c);if(!cop)cop=c;};
 {const h0=heat;heat=function(n,why){const was=stars();h0(n,why);if(n>0&&G.heat>=.95&&(!G.last||!was))G.last=[S.x,S.y];const s=stars();if(s>was)G.starT=now+2.2;
-  if(s>was&&was>0&&!G.cine)toast(['','','Two cars now. They mean it.','Three cars, and one is trying to get in front of you.','Four stars. They\u2019ve put stop sticks across the road ahead.','Five stars. That sound is a helicopter.'][s]);};}
+  if(s>was&&was>0&&!G.cine)toast(['','','Two cars now. They mean it.','Three stars. They\u2019ve sent a motorbike, and it fits where cars don\u2019t.','Four stars. That sound is a helicopter. Look up. And watch the road for stop sticks.','Five stars. Every siren in the district, and the helicopter isn\u2019t going anywhere.'][s]);};}
 /* ---------- driving ---------- */
 function planCop(c,x,y){const a=NET.near(c.x+Math.sin(c.a)*6,c.y+Math.cos(c.a)*6),b=NET.near(x,y);if(a===b){c.line=null;return;}const p=netPath(a,b);if(!p||p.length<2){c.line=null;c.fail=(c.fail||0)+1;return;}c.fail=0;c.line=driveLine(p.slice(0,46),null,c);c.s=0;c.li=0;c.lat=0;}
 /* along the line, slowing for bends and steering round whatever is in the road */
@@ -27,15 +27,19 @@ function steerAt(c,dt,x,y,vt,keep){const d=hyp(x-c.x,y-c.y),df=arc(c.a,Math.atan
 function aheadOf(o,D){const{X,Y,R}=NET;let i=NET.near(o.x+Math.sin(o.a)*5,o.y+Math.cos(o.a)*5),l=0;const w=Math.sign(o.v||1),fx=Math.sin(o.a)*w,fy=Math.cos(o.a)*w,dr=[1,-1].find(q=>R[i+q]===R[i]&&(X[i+q]-X[i])*fx+(Y[i+q]-Y[i])*fy>0);if(!dr)return null;while(l<D){const j=i+dr;if(R[j]!==R[i])break;l+=hyp(X[j]-X[i],Y[j]-Y[i]);i=j;}return{i,l,dr,x:X[i],y:Y[i]};}
 /* ---------- on foot ---------- */
 const footFree=(x,y)=>free(x,y)&&!roomAt(x,y)&&!wet(groundAt(x,y));
-function getOff(c){const sd=(S.x-c.x)*Math.cos(c.a)-(S.y-c.y)*Math.sin(c.a)<0?1:-1;const p=besideCar(c,S.x,S.y);c.off={x:p[0],y:p[1],a:Math.atan2(S.x-p[0],S.y-p[1]),v:0,ph:0,h:0,t:0,re:0,home:0};c.empty=1;c.v=0;noise(0,.12,.3,180,1.4);if(!(G.footSay>now)){G.footSay=now+9;speak({x:p[0],y:p[1],sp:OFFSP},pick(['Oi! Stay there!','Police! Stop running!','Don\u2019t make me run. I *hate* running.','I just had these boots polished!','Stop! I have a bad knee!']),2.4);}}
-function stepOff(c,dt){const o=c.off;o.t+=dt;const d=hyp(S.x-o.x,S.y-o.y),dc=hyp(c.x-o.x,c.y-o.y);
+function getOff(c,raid){const sd=(S.x-c.x)*Math.cos(c.a)-(S.y-c.y)*Math.sin(c.a)<0?1:-1;const p=besideCar(c,S.x,S.y);c.off={x:p[0],y:p[1],a:Math.atan2(S.x-p[0],S.y-p[1]),v:0,ph:0,h:0,t:0,re:0,home:0,raid};if(raid){c.off.x=c.x;c.off.y=c.y;const q=besideCar(c,raid.dx,raid.dy);c.off.x=q[0];c.off.y=q[1];}if(c.k==='moto')c.off.sp=BIKESP;c.empty=1;c.v=0;noise(0,.12,.3,180,1.4);if(!raid&&!(G.footSay>now)){G.footSay=now+9;speak({x:p[0],y:p[1],sp:OFFSP},pick(['Oi! Stay there!','Police! Stop running!','Don\u2019t make me run. I *hate* running.','I just had these boots polished!','Stop! I have a bad knee!']),2.4);}}
+/* a rider knocked off lies there a moment, and gets up on foot */
+const BIKESP={...OFFSP,hat:'#f4f5f6',cap:'hard',vest:'#d6e03a',seed:.61};
+function bikeDown(c,dx,dy,v){if(c.off||c.empty)return;const m=mkPed(BIKESP,c.x+dx*.9,c.y+dy*.9);if(!grid1(m.x,m.y,.2)){m.x=c.x;m.y=c.y;}Object.assign(m,{a:Math.atan2(-dx,-dy),kx:dx*v*.45,ky:dy*v*.45,kh:Math.min(3.5,v*.25),hz:.3,down:3,dn0:3,hp:100,held:0,cop:1,cross:0});crowd.push(m);speak(m,pick(['My knee! My good knee!','That was a *brand new bike*!','Officer down! It\u2019s me! I\u2019m the officer!']));c.off={x:m.x,y:m.y,a:m.a,v:0,ph:0,h:0,t:0,re:0,home:0,sp:BIKESP,ped:m};c.empty=1;c.v=0;c.sx=c.sy=c.sw=0;c.hit=0;c.lay=1;c.line=null;}
+function stepOff(c,dt){const o=c.off;if(o.ped){const m=o.ped,i=crowd.indexOf(m);if(m.dead||i<0&&m.down>0){o.ped=null;c.hp=0;return;}if(m.down>0)return;if(i>=0)crowd.splice(i,1);o.x=m.x;o.y=m.y;o.a=m.a;o.ped=null;}
+ if(o.raid)return stepRaid(c,dt);o.t+=dt;const d=hyp(S.x-o.x,S.y-o.y),dc=hyp(c.x-o.x,c.y-o.y);
  if(!o.home&&(G.car&&Math.abs(G.car.v)>3||d>58||G.inB&&o.t>4&&d<30&&(o.wt=(o.wt||0)+dt)>7||!stars()))o.home=1;
  if(o.home&&!G.car&&!G.inB&&d<20&&stars()&&copSees(c)){o.home=0;o.wt=0;}
- if(o.home&&(dc<2.2||!inView(o.x,o.y,14))){c.off=null;c.empty=0;c.re=0;noise(0,.12,.25,180,1.4);return;}
+ if(o.home&&(dc<2.2||!inView(o.x,o.y,14))){c.off=null;c.empty=0;c.lay=0;c.re=0;noise(0,.12,.25,180,1.4);return;}
  if(o.j){o.j.t+=dt;const u=clamp(o.j.t/.75,0,1);o.x=L2(o.j.a[0],o.j.b[0],u);o.y=L2(o.j.a[1],o.j.b[1],u);o.h=Math.sin(u*Math.PI)*1.35;o.v=2;if(u>=1){o.j=null;o.h=0;noise(0,.1,.16,160,1);}return;}
  const seesMe=!G.inB&&d<seeRange()&&sightTo(o.x,o.y,S.x,S.y);if(seesMe)o.lk=[S.x,S.y];const T=o.home?[c.x,c.y]:o.lk||G.last||[S.x,S.y],dt2=hyp(T[0]-o.x,T[1]-o.y),
   // quick off the mark, then puffed: you can outrun one of these
-  sp=o.home?3.2:Math.max(5.1,7.1-o.t*.17);if(!o.puff&&o.t>14&&!o.home&&d<30){o.puff=1;speak({x:o.x,y:o.y,sp:OFFSP},pick(['*puff* You\u2019re only... *puff*... making it worse!','I am going to... need a minute.','Radio! Somebody! He\u2019s *fast*!']),2.4);}
+  sp=o.home?3.2:Math.max(5.1,7.1-o.t*.17);if(!o.puff&&o.t>14&&!o.home&&d<30){o.puff=1;speak({x:o.x,y:o.y,sp:o.sp||OFFSP},pick(['*puff* You\u2019re only... *puff*... making it worse!','I am going to... need a minute.','Radio! Somebody! He\u2019s *fast*!']),2.4);}
  if(!o.home&&d<1.25){o.v=0;return;}if(!o.home&&dt2<1){o.v=0;o.a+=dt*Math.sin(o.t*1.3)*1.6;return;}
  let g=T;if(!clearLine(o.x,o.y,...T)){o.re-=dt;if(o.re<0||!o.path){o.re=1.3;const f=T;const p=route(o.x,o.y,f[0],f[1]);o.path=p&&p.length>1?p:null;o.pi=1;}if(o.path){while(o.pi<o.path.length-1&&hyp(o.path[o.pi][0]-o.x,o.path[o.pi][1]-o.y)<.7)o.pi++;g=o.path[o.pi];}}else o.path=null;
  // a fence between you is no use: over she goes
@@ -54,14 +58,21 @@ function stepBlocks(dt){for(let n=BLOCKS.length;n--;){const b=BLOCKS[n],c=G.car,
 /* you drove into a police car. Them driving into you doesn't count */
 function copRam(o){const c=G.car;if(!c||Math.abs(c.v)<6||G.ramT>now)return;const f=((o.x-c.x)*Math.sin(c.a)+(o.y-c.y)*Math.cos(c.a))*Math.sign(c.v);if(f<.8)return;G.ramT=now+3;blame('ram');heat(.55,stars()?'':'You\u2019ve hit a police car.');}
 CRIME.ram=4;CHARGE.ram=f=>[`Ramming a police car. Sergeant Haddon had only just finished paying off the last one. The fine is $${f}.`,`\u201CThat was a *new* bumper.\u201D Sergeant Haddon takes $${f} towards another one.`];PARTING.ram=['Leave a gap. A big one.','It had that new car smell. *Had*.'];
+/* it keeps out in front of you, where you can see it and it can see you, and never whips round when you turn your head */
+const LOUD=['This is the police. You in the brown coat. Stop.','There is nowhere to go. It is a very flat town.','Put your hands up. Not like that. Like you *mean* it.','We can see you. We can see your *house*. You haven\u2019t got one.'];
+function stepHeli(dt,any){const h=HELI,L=G.last||[S.x,S.y],on=any||h.see,cx=on?S.x:L[0],cy=on?S.y:L[1],w=G.car&&Math.abs(G.car.v)>5?G.car.a:G.cam;h.oa=turnTo(h.oa??w,w+(Math.sin(now*.13)>0?1:-1)*.36+Math.sin(now*.4)*.05,dt*.5);const R=(on?58:26)+Math.sin(now*.21)*9,tx=h.out?h.x+Math.sin(h.oa)*90:cx+Math.sin(h.oa)*R,ty=h.out?h.y+Math.cos(h.oa)*90:cy+Math.cos(h.oa)*R,d=hyp(tx-h.x,ty-h.y)||1,v=Math.min(44,d*.8);h.v=v;h.x+=(tx-h.x)/d*v*dt;h.y+=(ty-h.y)/d*v*dt;
+ // nose towards you when it hangs there, nose forward when it has somewhere to be
+ const fa=v>14?Math.atan2(tx-h.x,ty-h.y):Math.atan2(cx-h.x,cy-h.y)+.5;h.a=turnTo(h.a,fa,dt*1.3);h.h+=((h.out?80:18.5+Math.sin(now*.31)*1.5)-h.h)*Math.min(1,dt*.55);const D=hyp(h.x-S.x,h.y-S.y);h.see=!h.out&&!G.inB&&D<82&&!roomAt(S.x,S.y);
+ if(h.see&&(h.sT=(h.sT??6)-dt)<0){h.sT=22+Math.random()*16;toast(`From the sky, very loud: \u201C${fresh(LOUD)}\u201D`);}
+ if(h.out&&D>330)h.on=0;return h.see;}
 /* ---------- the whole chase, once a frame ---------- */
 function clearPolice(){PC.length=0;BLOCKS.length=0;HELI.on=0;G.last=null;G.lostT=0;G.hide=0;G.callT=0;cop=null;}
 const COPHOME=[];
 stepCop=function(dt){for(let n=PC.length;n--;)if(!(PC[n].hp>0))PC.splice(n,1);
  // the ones who have given up drive back to the station
- for(let n=COPHOME.length;n--;){const c=COPHOME[n],d=hyp(c.x-S.x,c.y-S.y);if(c.off){c.off.home=1;stepOff(c,dt);if(c.off&&!G.cine)G.extras.push({...c.off,sp:OFFSP,t:now});if(d>90)COPHOME.splice(n,1);continue;}if(!c.line||runLine(c,dt,13,traffic)||d>200||d>40&&!inView(c.x,c.y))COPHOME.splice(n,1);springs(c,dt);}
+ for(let n=COPHOME.length;n--;){const c=COPHOME[n],d=hyp(c.x-S.x,c.y-S.y);if(c.off){c.off.home=1;stepOff(c,dt);if(c.off&&!G.cine)!c.off.ped&&G.extras.push({...c.off,sp:c.off.sp||OFFSP,t:now});if(d>90)COPHOME.splice(n,1);continue;}if(!c.line||runLine(c,dt,13,traffic)||d>200||d>40&&!inView(c.x,c.y))COPHOME.splice(n,1);springs(c,dt);}
  const el=$('heat'),st=stars();
- if(!st){if(PC.length||BLOCKS.length){if(G.cine&&/bust|ko/.test(G.cine.k)){for(const c of PC)c.v=0;cop=null;el.hidden=true;return;}clearPolice();}cop=null;if(G.heat>0)G.heat=Math.max(0,G.heat-dt*.03);el.hidden=true;return;}
+ if(!st){if(PC.length||BLOCKS.length){if(G.cine&&/bust|ko/.test(G.cine.k)){for(const c of PC)c.v=0;cop=null;el.hidden=true;return;}clearPolice();}cop=null;if(HELI.on)stepHeli(dt,0);if(G.heat>0)G.heat=Math.max(0,G.heat-dt*.03);el.hidden=true;return;}
  if(!G.last)G.last=[S.x,S.y];
  // until the first car finds you, people keep ringing in where you've got to
  G.callT=PC.some(c=>c.seen)?99:(G.callT||0)+dt;if(G.callT<17&&!G.inB){G.last=[S.x,S.y];G.lostT=0;}
@@ -69,23 +80,26 @@ stepCop=function(dt){for(let n=PC.length;n--;)if(!(PC[n].hp>0))PC.splice(n,1);
  G.moreT=(G.moreT??0)-dt;if(PC.filter(c=>!c.block).length<NCAR[st]&&G.moreT<0){G.moreT=2.6+Math.random()*2;spawnCop();}
  let any=0,near1=null,nd=1e9;for(const c of PC){const d=hyp(c.x-S.x,c.y-S.y),sees=copSees(c);if(sees){any=1;c.seen=1;}if(d<nd&&!c.block){nd=d;near1=c;}c.d0=d;c.sees=sees;}cop=near1||PC[0]||null;
  // the helicopter: only a roof hides you from it
- if(st>=5&&!HELI.on){HELI.on=1;const a=Math.random()*TAU;HELI.x=S.x+Math.sin(a)*240;HELI.y=S.y+Math.cos(a)*240;HELI.h=52;HELI.out=0;}
- if(HELI.on){const h=HELI,tx=h.out?h.x+60:(any||h.see?S.x:G.last[0])+Math.sin(now*.23)*17,ty=h.out?h.y+90:(any||h.see?S.y:G.last[1])+Math.cos(now*.23)*17,d=hyp(tx-h.x,ty-h.y)||1,v=Math.min(38,d*.9);h.v=v;h.x+=(tx-h.x)/d*v*dt;h.y+=(ty-h.y)/d*v*dt;if(d>4)h.a=turnTo(h.a,Math.atan2(tx-h.x,ty-h.y),dt*1.6);h.h+=((h.out?90:34)-h.h)*Math.min(1,dt*.5);const D=hyp(h.x-S.x,h.y-S.y);h.see=!h.out&&!G.inB&&D<62&&!(roomAt(S.x,S.y));if(h.see)any=1;h.w=(h.w||0)-dt;if(h.w<0){h.w=.09;if(AC&&D<170)noise(0,.07,.13*clamp(1-D/170,0,1),110,1);}if(D>420&&h.out)h.on=0;}
+ if(st>=4&&!HELI.on){HELI.on=1;const a=G.cam+(Math.random()-.5)*.9;HELI.x=S.x+Math.sin(a)*300;HELI.y=S.y+Math.cos(a)*300;HELI.h=48;HELI.out=0;HELI.oa=G.cam;HELI.sT=6;}
+ if(HELI.on&&stepHeli(dt,any))any=1;
+ const R=raidOf();if(R&&raidKnown(R,dt)){any=1;G.callT=99;for(const c of PC)c.seen=1;}
+ const cam=!any&&st>=2?seenByCam():null;if(cam&&!(G.camT>now)){G.camT=now+14;G.last=[S.x,S.y];G.lostT=0;G.hide=Math.max(0,G.hide-LOSE[st]*.35);toast(`The camera outside ${cam.n} has seen you. They know which street you\u2019re in.`);}
  if(any){G.last=[S.x,S.y];G.lostT=0;G.hide=Math.max(0,G.hide-dt*22);G.seenT+=dt;const c=G.car;
   // running from them for long enough makes it worse, up to a point
   G.runT=(G.runT||0)+(c&&Math.abs(c.v)>9||G.sp>5?dt:0);if(G.runT>24){G.runT=0;if(st<3)heat(st+1-G.heat);}}
  else{const here=PC.some(c=>c.seen||hyp(c.x-G.last[0],c.y-G.last[1])<45),far=hyp(S.x-G.last[0],S.y-G.last[1]);G.lostT+=dt;
   // swapping cars out of sight throws them off
   if(G.car!==G.wasCar&&G.car&&G.lostT>1&&here&&!(G.swapT>now)){G.swapT=now+20;G.hide+=LOSE[st]*.45;toast('They\u2019re looking for the other car.');}
-  if(here||G.lostT>25)G.hide+=dt*(G.inB?1.5:far>140?1.7:far>70?1.25:1);}
- G.wasCar=G.car;const need=LOSE[st];el.hidden=false;el.classList.toggle('lost',!any&&G.lostT>1);$('heatS').innerHTML=[1,2,3,4,5].map(i=>`<i class="${i<=st?'on':''}">\u2605</i>`).join('');$('heatB').style.width=clamp(100-G.hide/need*100,0,100)+'%';const ht=any?HELI.see&&!PC.some(c=>c.sees)?'The helicopter can see you':'The police can see you':PC.some(c=>c.seen)?'They\u2019ve lost sight of you':'Police are on their way';if($('heatT').textContent!==ht)$('heatT').textContent=ht;
- if(G.hide>=need){for(const c of PC){c.block=0;c.empty=c.off?1:0;const u=POLICE?POLICE.at3(0,-9):[c.x+200,c.y];planCop(c,...u);if(c.line||c.off)COPHOME.push(c);}G.heat=0;PC.length=0;BLOCKS.length=0;HELI.on=0;cop=null;G.hide=0;G.callT=0;G.last=null;if(G.car)G.car.hot=0;el.hidden=true;S.lost=(S.lost||0)+1;S.best5=Math.max(S.best5||0,st);G.runT=0;toast(st>1?`You outran them, with ${st} stars. They\u2019ve gone home for a cup of tea.`:'You\u2019ve lost them. For now.');return;}
+  if(R){}else if(here||G.lostT>25)G.hide+=dt*(G.inB?1.5:far>140?1.7:far>70?1.25:1);}
+ G.wasCar=G.car;const need=LOSE[st];el.hidden=false;el.classList.toggle('lost',!any&&G.lostT>1);$('heatS').innerHTML=[1,2,3,4,5].map(i=>`<i class="${i<=st?'on':''}">\u2605</i>`).join('');$('heatB').style.width=clamp(100-G.hide/need*100,0,100)+'%';const ht=R&&any?'They know you\u2019re in there':any?HELI.see&&!PC.some(c=>c.sees)?'The helicopter can see you':'The police can see you':PC.some(c=>c.seen)?'They\u2019ve lost sight of you':'Police are on their way';if($('heatT').textContent!==ht)$('heatT').textContent=ht;
+ if(G.hide>=need){for(const c of PC){c.block=0;c.empty=c.off?1:0;const u=POLICE?POLICE.at3(0,-9):[c.x+200,c.y];planCop(c,...u);if(c.line||c.off)COPHOME.push(c);}G.heat=0;PC.length=0;BLOCKS.length=0;HELI.out=1;HELI.see=0;cop=null;G.hide=0;G.callT=0;G.last=null;if(G.car)G.car.hot=0;el.hidden=true;S.lost=(S.lost||0)+1;S.best5=Math.max(S.best5||0,st);G.runT=0;toast(st>1?`You outran them, with ${st} stars. They\u2019ve gone home for a cup of tea.`:'You\u2019ve lost them. For now.');return;}
  stepBlocks(dt);if(st>=4&&G.car&&any&&Math.abs(G.car.v)>11){G.blkT=(G.blkT??6)-dt;if(G.blkT<0)G.blkT=layBlock()?20+Math.random()*8:1.5;}
  const drag=traffic.concat(loose,PC),busy=G.cine;let n=0;
- for(const c of PC){n++;springs(c,dt);if(c.sx||c.sy||c.sw){slide(c,dt);c.line=null;}if(c.hit>0){c.hit-=dt;c.v*=1-Math.min(1,dt*4);c.line=null;continue;}
+ for(const c of PC){n++;springs(c,dt);if(c.k==='moto'){const w=arc(c.la??c.a,c.a,1)-(c.la??c.a);c.la=c.a;c.ln=(c.ln||0)+(clamp(-w/Math.max(dt,.001)*(c.v||0)*.07,-.55,.55)-(c.ln||0))*Math.min(1,dt*5);if(c.off&&!c.off.ped&&!c.lay)c.ln=0;}if(c.sx||c.sy||c.sw){slide(c,dt);c.line=null;}if(c.hit>0){c.hit-=dt;c.v*=1-Math.min(1,dt*4);c.line=null;continue;}
   c.wail-=dt;if(c.wail<0&&!c.block){c.wail=.62;if(AC&&c.d0<150&&(c===cop||c.d0<60)){const v=.05*clamp(1-c.d0/150,0,1);const k=1+(c.pl%5)*.03;tone1(720*k,0,.32,v,'triangle',1050*k);tone1(1050*k,.31,.3,v,'triangle',720*k);}}
   if(c.block){c.v=0;continue;}
-  if(c.off){c.v=0;stepOff(c,dt);const o=c.off;if(o&&!busy)G.extras.push({...o,sp:OFFSP,t:now});if(o&&!busy&&!G.car&&!G.inB&&!G.swim&&!o.home&&!o.j&&!(G.jz>.3)&&hyp(o.x-S.x,o.y-S.y)<1.35){o.near=(o.near||0)+dt;if(o.near>.32){cop=c;c.foot=[o.x,o.y];c.off=null;const h=G.heat;busted();if(G.cine||!G.heat||G.heat!==h)return;c.foot=null;c.off=o;c.empty=1;o.near=0;}}else if(o)o.near=0;continue;}
+  if(c.off){c.v=0;stepOff(c,dt);const o=c.off;if(o&&!o.ped&&!busy)G.extras.push({...o,sp:o.sp||OFFSP,t:now});if(o&&!o.ped&&!busy&&!G.car&&(!G.inB||o.raid===G.inB&&o.st>2)&&!G.swim&&!o.home&&!o.j&&!(G.jz>.3&&!G.onc)&&hyp(o.x-S.x,o.y-S.y)<1.35){o.near=(o.near||0)+dt;if(o.near>.32){cop=c;c.foot=[o.x,o.y];c.off=null;const h=G.heat;busted();if(G.cine||!G.heat||G.heat!==h)return;c.foot=null;c.off=o;c.empty=1;o.near=0;}}else if(o)o.near=0;continue;}
+  if(R&&any&&!busy){const dd=hyp(c.x-R.dx,c.y-R.dy);if(!c.line&&dd<130&&Math.abs(c.v)<3)c.rw=(c.rw||0)+dt;else if(c.line)c.rw=0;/* as close as the road goes: from there they walk */if(dd<17||dd<36&&(!c.line||c.s>c.line.L-7||c.jam>.8)||dd<130&&(c.line?c.s>c.line.L-7:c.rw>1.2)){c.v*=1-Math.min(1,dt*4);c.near=0;c.line=null;c.re=.6;c.rw=9;if(Math.abs(c.v)<2.5&&PC.filter(q=>q.off).length<(st>=4?4:st>=2?3:2))getOff(c,R);continue;}}
   // caught in the car, or beside it
   const d=c.d0;if(!busy&&(!G.car&&d<3.4&&G.sp<3||G.car&&!G.car.taxi&&d<5.6&&Math.abs(G.car.v)<2.2)&&c.sees){c.near=(c.near||0)+dt;if(c.near>(G.car?1.5:1.1)){cop=c;busted();if(G.cine||!cop)return;}}else c.near=0;
   if(busy&&/bust|ko/.test(G.cine.k)){c.v=0;continue;}
@@ -94,7 +108,7 @@ stepCop=function(dt){for(let n=PC.length;n--;)if(!(PC[n].hp>0))PC.splice(n,1);
   if(!any&&G.lostT>2){if(!c.srch||hyp(c.x-c.srch[0],c.y-c.srch[1])<13||(c.srT-=dt)<0){const R=30+Math.min(110,G.lostT*7);const i=NET.near(G.last[0]+(Math.random()-.5)*2*R,G.last[1]+(Math.random()-.5)*2*R);c.srch=[NET.X[i],NET.Y[i]];c.srT=9;c.re=0;}T=c.srch;}else c.srch=null;
   const near3=d<(G.car?17:15)&&c.sees&&!(c.jam>1.4);
   if(near3){if(!G.car&&d<14.5&&Math.abs(c.v)<4.5&&onFoot()<(st>1?2:1)&&!busy&&!G.swim){getOff(c);continue;}
-   const g=G.car,fast=g&&Math.abs(g.v)>5,push=st>=3&&fast&&n%2===1,sd=n%2?1:-1,x=S.x+(push||!g?0:Math.cos(g.a)*sd*2.7),y=S.y-(push||!g?0:Math.sin(g.a)*sd*2.7);if(!g&&d<13)c.v+=(0-c.v)*Math.min(1,dt*3.4);
+   const g=G.car,fast=g&&Math.abs(g.v)>5,push=st>=3&&fast&&n%2===1&&c.k!=='moto',sd=n%2?1:-1,x=S.x+(push||!g?0:Math.cos(g.a)*sd*2.7),y=S.y-(push||!g?0:Math.sin(g.a)*sd*2.7);if(!g&&d<13)c.v+=(0-c.v)*Math.min(1,dt*3.4);
    // going slowly, or on your rims: one of them gets in front and stops you
    const f=g?(c.x-S.x)*Math.sin(g.a)+(c.y-S.y)*Math.cos(g.a):0;if(g&&fast&&n%3===1&&(g.v<18||g.flat)&&g.v>0){steerAt(c,dt,S.x+Math.sin(g.a)*(f>3.5?11:7)+(f>3.5?0:Math.cos(g.a)*2.9),S.y+Math.cos(g.a)*(f>3.5?11:7)-(f>3.5?0:Math.sin(g.a)*2.9),f>4.6?g.v*.6:g.v+6,.5);}
    else steerAt(c,dt,x,y,g?clamp(Math.abs(g.v)+(push?5:3),4,TOPV[st]):4.2,push?.5:g&&!fast?3.6:2.9);c.re=0;}

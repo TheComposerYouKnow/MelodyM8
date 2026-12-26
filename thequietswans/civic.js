@@ -20,7 +20,7 @@ const CELLSAY={gun:'You can sit there until your ears stop ringing. Mine too.',r
 /* ---------- nothing gets to hold you ----------
    If a gate shuts on you, or somebody boxes you in, you are eased to the nearest clear spot. */
 const LOOSE={t:0,to:null,n:0,c:0};
-function clearSpot(r0){const u=roomAt(S.x,S.y);for(let r=r0;r<4;r+=.2)for(let k=0;k<24;k++){const a=G.a+(k&1?-1:1)*(k+1>>1)*TAU/24,x=S.x+Math.sin(a)*r,y=S.y+Math.cos(a)*r;if(inMap(x,y)&&roomAt(x,y)===u&&free(x,y)&&!wet(groundAt(x,y))&&crowd.concat(crew,NPCS,DARRYL.on?[DARRYL]:[]).every(m=>m.hid||m.off||hyp(m.x-x,m.y-y)>.6))return[x,y];}return null;}
+function clearSpot(r0){const u=roomAt(S.x,S.y);for(let r=r0;r<4;r+=.2)for(let k=0;k<24;k++){const a=G.a+(k&1?-1:1)*(k+1>>1)*TAU/24,x=S.x+Math.sin(a)*r,y=S.y+Math.cos(a)*r;if(inMap(x,y)&&roomAt(x,y)===u&&(u||!shutNear(x,y))&&free(x,y)&&!wet(groundAt(x,y))&&crowd.concat(crew,NPCS,DARRYL.on?[DARRYL]:[]).every(m=>m.hid||m.off||hyp(m.x-x,m.y-y)>.6))return[x,y];}return null;}
 function unstick(dt){const L=LOOSE;if(mode!=='play'||G.cine||G.car||G.swim||panel||G.sit||G.jz>0||G.over){L.to=null;L.n=0;return;}
  if(L.to){const d=hyp(L.to[0]-S.x,L.to[1]-S.y),v=Math.min(d,dt*3.2);if(d>.02){S.x+=(L.to[0]-S.x)/d*v;S.y+=(L.to[1]-S.y)/d*v;}if(d-v<=.02)L.to=null;return;}
  if((L.t-=dt)>0)return;L.t=.15;let held=!free(S.x,S.y);if(!held){held=true;for(let k=0;k<16&&held;k++)if(freeP(S.x+Math.sin(k*TAU/16)*.09,S.y+Math.cos(k*TAU/16)*.09))held=false;}
