@@ -27,7 +27,7 @@ header p{margin:0;font-size:13px;color:#ffffffd9}
 #mode{flex:none;min-height:40px;padding:6px 14px;border:1px solid #ffffff59;border-radius:5px;background:#ffffff14;font-size:14px;font-weight:600}#mode:hover{background:#ffffff2b}
 dl{display:flex;gap:28px;margin:0;font-variant-numeric:tabular-nums}
 header dl div{display:flex;flex:none;gap:7px}dt{color:#ffffffd9}dd{margin:0;font-weight:600;min-width:2ch}
-@media(max-width:620px){header{padding:8px 12px;flex-wrap:wrap}header>div{flex:1}#mode{padding:6px 10px}dl{width:100%;gap:18px;font-size:14px}}
+@media(max-width:760px){header{padding:8px 12px;flex-wrap:wrap}header>div{flex:1}#mode{padding:6px 10px}dl{width:100%;gap:18px;font-size:14px}}
 </style>
 <header>
   <div><h1>Super Solitaire</h1><p>Idea developed by Geoff Green</p></div>
@@ -55,13 +55,14 @@ main{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse
 @keyframes tip{from{opacity:.35}}
 .no i{animation:no .28s}
 @keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.card .one{display:none}.small .card .one{display:block}.small .card .many{display:none}
+.card .cs{transition:transform .2s}.card.tight .cs{transform:translate(20px,-18px)}.card.tight .many{visibility:hidden}.card.flat svg{box-shadow:none}
 #say{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:9000;width:max-content;max-width:calc(100% - 24px);padding:10px 18px;border-radius:8px;background:#1f1f1ff2;color:#fff;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 #say.on{opacity:1}
 #ask{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:9001;width:min(520px,calc(100% - 24px));padding:18px 20px;border-radius:8px;background:var(--panel);color:var(--ink);box-shadow:0 12px 36px #0009}
 #ask[hidden]{display:none}
 h2{margin:0 0 6px;font-size:20px;line-height:1.25;font-weight:600}
 #ask p{margin:0 0 14px}
+@media(min-width:920px){#ask{width:880px;display:flex;align-items:center;gap:24px;padding:14px 20px}#ask>div{flex:1}#ask h2{margin:0}#ask p{margin:0}}
 .row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1 1 140px}
 .btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:5px;background:var(--btn);color:var(--ink)}
 .btn.main{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
@@ -70,7 +71,7 @@ h2{margin:0 0 6px;font-size:20px;line-height:1.25;font-weight:600}
 </style>
 <main id="table">
   <div id="say" role="status"></div>
-  <section id="ask" hidden aria-labelledby="askh"><h2 id="askh">One ace showing</h2><p>You can play this deal, or have the cards dealt again.</p><div class="row"><button class="btn main" id="playon">Play on</button><button class="btn" id="again">Deal again</button></div></section>
+  <section id="ask" hidden aria-labelledby="askh"><div><h2 id="askh">One ace showing</h2><p>You can play this deal, or have the cards dealt again.</p></div><div class="row"><button class="btn main" id="playon">Play on</button><button class="btn" id="again">Deal again</button></div></section>
 </main>
 
 <style>
@@ -115,36 +116,47 @@ label:has(:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc
 <symbol id="s1" viewBox="0 0 24 24"><path d="M12 1.500 20 12l-8 10.500L4 12Z"/></symbol>
 <symbol id="s2" viewBox="0 0 24 24"><circle cx="12" cy="6.800" r="4.900"/><circle cx="6.700" cy="14" r="4.900"/><circle cx="17.300" cy="14" r="4.900"/><path d="M10.800 10h2.400c0 5.500.8 10 3 12.500H7.800c2.200-2.500 3-7 3-12.500Z"/></symbol>
 <symbol id="s3" viewBox="0 0 24 24"><path d="M12 1.500c5 5.500 9.500 8.700 9.500 13 0 2.800-2 4.500-4.300 4.500-1.800 0-3.200-.8-4.100-2.200.1 2.700 1.100 4.500 2.600 5.700H8.300c1.500-1.200 2.500-3 2.600-5.700C10 18.200 8.600 19 6.800 19c-2.300 0-4.300-1.700-4.300-4.500 0-4.300 4.500-7.500 9.500-13Z"/></symbol>
+<clipPath id="half"><rect x="20" y="12" width="60" height="58"/></clipPath>
 <pattern id="lat" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45 50 70)"><rect width="14" height="14" fill="#1d5fa8"/><rect width="7" height="7" fill="#2f78c6"/><rect x="7" y="7" width="7" height="7" fill="#174d8a"/></pattern>
 </svg>
 
 <script id="deals">
-/* Tested deals, as deal numbers in base 36, four characters each. DEALS[cards turned][level] = [one ace showing, two or more showing].
+/* Tested deals, as deal numbers in base 36, four characters each. DEALS[cards turned][level] = [one ace showing, two or more showing, none showing].
    Level is how often a careful test player won 2,000 tries at the deal: Easy 30% or more, Medium 8-20%, Hard 1.5-5%, Expert under 1%,
    "Impossible" never. Every deal here, at every level, has a known winning line under the ace and king rules. */
 const DEALS = /*BANK*/{
   1: [
     ['0005000m000q000z0015001w00200023002a002d002g002t0033003c003f003g003q003s003y0047004o004q004w005i005o005s0069006c006r0072007400760079007f007p007u008m008v009o009s00ae00af00ah00ap00as00av00b000bn00bq00c000c200c700cn00d100d200dw00e400ee00eo00ep00f500ft00g100g500gd00ge00go00gs00gv00i000ip00iw00j000jb00jm00jw00kg00kk00l000lm00lu00ma00mh00ml00ms00mt00n700nb00ni00np00nt00nx00nz00o500o900pa00pg00pu00pv00qp00qq00qr00ra00rg00rj00rl00rt00rx00s300se00st00su00sv00t200t400tm00ts00tx00u000u500ua00um00uy00v600va00vi00vk00vu00w000w900xk00xp00y500yl00yn00yo00yw00ze00zy0106010d010n010t010u010v010w011901200126012d012i012p012r0137013f013g013m013u014401450149014d014j014n01550157015o016b016k017c017f017o017p017v017w018201860189018d018g018j018r018x01920197019d019o019u019w01ac01ax01b101b201b501b701be01bw01c101c501co01cu01do01ds01e101e801ed01ef01em01er01fc01fk01fq01fr01ft01g501ge01gg01gz01h201hn01hr01i001i201ic01id01ih01il01iy01j201jc01ji01jj01jl01jx01k401k601k901kc01kg01kr01ku01kw01l001la01ly01n601nb01ni01nl01nu01o301ob01pe01pp01pq01py01q301q801qa01qf01qg01qp01qt01r701rm01rs01t501ta01tb01tr01tz01u401uf01un01uz01v501vl01vt01wc01wg01wi01wx01x401x501xb01xe01xq01xs01xv01xw01xx01y501y901yj01yl01ym01ys01yx01zi020302060207020c020e020i021a021f021z0226022l022n022r0231024n025d025g025p0260026u027102740276027b027i02850288028c028f028g028k028n028s029402950298029b029h029s02a102a302a402aa02ab02ac02ag02aj02as02av02b902bb02bc02bn02bq02br02ci02cu02d902da02dq02dz02e102eg02ei02ew02ey02f602fm02fo02g502ga02gu02gw02h802hh02hx02hy02i002i502i602im02ir02iu02iy02j102j902k802kd02km02ko02kq02ky02l102le02lm02lv02lz02m302mp02ms02mv',
-     '0025002k00380062009g009z00ag00bw00cu00da00df00ej00gy00ht00hu00ia00ik00il00iq00kc00la00m800mp00mv00p600p900qu00s000sj00tk00w300wi00yc0121013q013s0146014e016m0173017t018p01bl01cf01d601d901e201e401ea01el01f701fe01gj01gl01hf01hk01j301js01k801kn01lo01m201mg01mz01n101pr01q201q601qr01qw01r901vv01z601z801z901zw0227023b023h023n025y026b027a029g029k02a602a802c202db02dl02es02he02hm02jg02jl02lj02mh02p002q202q9'],
+     '0025002k00380062009g009z00ag00bw00cu00da00df00ej00gy00ht00hu00ia00ik00il00iq00kc00la00m800mp00mv00p600p900qu00s000sj00tk00w300wi00yc0121013q013s0146014e016m0173017t018p01bl01cf01d601d901e201e401ea01el01f701fe01gj01gl01hf01hk01j301js01k801kn01lo01m201mg01mz01n101pr01q201q601qr01qw01r901vv01z601z801z901zw0227023b023h023n025y026b027a029g029k02a602a802c202db02dl02es02he02hm02jg02jl02lj02mh02p002q202q9',
+     '0004000i0014001c001e001m0022002e002o002u002y0036003l003n004100450046004j004k004l004v004x005k005l005q005t00670068006f006g006h006w0075007e007g007o00840086008b008d008o008u009b009h009i009l00ab00ad00al00an00au00az00b500by00c900cc00ce00cg00cv00cx00cz00d500d800d900dd00dt00dy00e300el00em00eq00er00et00ew00ex00ey00fd00g300gi00gn00gu00gz00hl00i400i700ib00id00ih00iu00iy00iz00j100jd00ji00jl00jp00jv00k100k300kd00km00kn00ku00l300l600l700lf00li00ln00m000m600mf00mg00mu00mw00n000n200ng00nk00nv00o100o400o600o800oe00oh00oj00on00ov00ow00oy00p500p800pn00pr00pw00py00q900qh00qv00r900rb00rh00ry00s800sf00sk00t000t700t800td00tg00tt00u200u600uv00ux00ve00vh00vo00vp00vv00vw00vx00w400w700w800wa00xg00xq00xr00y000y100y200y600yj00z200z400zb00zd'],
     ['00100059005a005w006d0077007d007q007s008f008j0090009100a500bx00cl00d300dc00es00g400gp00ld00lk00m700n300rk00rm00tc00ub00uk00vr00wr00xx00y9010m011501380148016q017a017q0180018y01am01av01bi01eh01f901h001i301kv01l101mt01o401ox01pu01ro01s001s201s801sa01sw01tf01to01ui01uu01ux01v001w101xi01xt01yh01z701zu0205021w022c023d023i025a0261026602az02c702dh02ef02fn02hw02jm02kt02lr02lu02ml02mu02n102pw02r402rm02ro02t202ta02u602v902vu02wb02yr030o032b0331033c034r0366036t036w037b037s039b039n03ac03at03d103el03em03f203gb03gp03gy03h603hj03ip03k803lj03mc03mh03mm03ow03pe03pf03pv03qw03rb03rk03to03tt03vu03xa03xc03yj040i042a043j04600466047b0492049704ah04bm04br04bw04du04e104fa04fu04gd04gg04jj04jp04jx04jz04kp04kw04l704ll04lz04ma04n904on04os04q504q604ql04qs04r504t504vn04vs04wo04xm04yg050q052v052w053c055g056s058n05b505bj05bx05ce05et05f105f705ft05g005hn05hx05i505i605ip05iu05jc05k605ks05ld05ll05m205n405oy05p105p605q105qb05r305rl05sb05u605x705xf05y705yf05z405z506090631063d065a065i',
-     '001z009r00ak00oq00un00xj00zt0136013k0153015t0168016f01al01cb01dw01g401gx01ix01l401mv01ne01r401t701wo021b021j0233027j02bu02e802gd02h602i102mi02ry02wh02ys0304035i035u038u039o03b903eu03ig03iz03wo043w04a404kc04ue04xd04zp056g05js05qd05zn'],
+     '001z009r00ak00oq00un00xj00zt0136013k0153015t0168016f01al01cb01dw01g401gx01ix01l401mv01ne01r401t701wo021b021j0233027j02bu02e802gd02h602i102mi02ry02wh02ys0304035i035u038u039o03b903eu03ig03iz03wo043w04a404kc04ue04xd04zp056g05js05qd05zn',
+     '00190035005p006s007c007i009q00br00c400ct00e500f200fl00fp00hz00it00j600j800k600ki00lt00mk00pf00ps00q200rp00sr00ss00t600te00tn00tw00v000vj00ww00yp00z100z6010z011f011v0129012g012t013l0140014o014y014z015u016e016w0172017b017r017u018t0196019801ae01af01ah01bd01bu01cg01d301ec01fm01hu01iz01ja01k201k301l901lh01lm01lz01m801md01mh01mx01ng01ns01ny01o601ok01on01oz01pd01qs01ry01ug01wa01ws01yy0200020s022p022u022w023u0257025c025h025m026a029n029v029y02a902af02cd02d802ed02eq02ex02f302ff02fj02fk02fu02hf02iv02ja02jo02kw02l902n502n902no02o802pb02pt02qi02rf02rj02rv02s602t302u802us02wf02wx02xb02zc02zf02zg02zp0303030g030y0322032v033f034j0357035s035w036j0372037y03800387038m03aa03am03bb03cm03dv03fh03fv03fz03gq03ie03iq03kk03ky03n603ne03ng'],
     ['00070016001i004e006b007j007w00a200a600aw00db00ds00fk00gb00j700ny00ok00r200sy00to00ue00vs00w100zi010s0127012s0139013a014i015s0166016a0170017601ad01b001bk01c801ci01cv01d201df01eg01eu01ff01g201ij01l601mo01o101of01qy01rj01t001tp01ur01x301xn01yd01yi01zp01zt01zv0209021d021i021l0223024d024h0262026c028o028x029102bp02cc02cy02dy02ek02fe02g802gc02ht02hu02ip02jw02la02m602nf02ot02pc02tj02tr02v502y402yf030q031l032r032y034e035f036o037l03a003c303cw03d703hh03hs03l903lk03ll03mr03mv03mw03o203oz03pb03ps03qc03rg03u003va03w903yd03za0415043l044e045j045v048f049o04cl04d804ep04ez04g404hi04hq04ia04if04jq04k304k504kt04l104mf04mw04p104px04qc04si04u904v004vp04w404x104y104yz04zj04zz050l0515052l05360561058k0591059m05be05d405fn05g505gu05gy05hi05hu05k305m805mk05nj05oo05ph05q905qj05qx05ri05rs05s005sa05t705u405ue05wd05wg05wj05zh05zl060j060l060n062u063c',
-     '002m005f008i00cb00m300of00s400t900u700wv01dt01sp01xh01xp025u02al02cm02gr0338035t03ff03ja03mi03mx03om048404bd04gz04ld04sn04z204zr053e057805bd05cx05j505kj05l605q805se05ut0625'],
+     '002m005f008i00cb00m300of00s400t900u700wv01dt01sp01xh01xp025u02al02cm02gr0338035t03ff03ja03mi03mx03om048404bd04gz04ld04sn04z204zr053e057805bd05cx05j505kj05l605q805se05ut0625',
+     '000d002x003a004g005h005u00960097009a009k009n00a000ax00ay00be00bf00cy00dl00e600fw00g200h800h900hf00hw00i900in00jt00jz00ks00kv00l800lc00ne00op00or00ox00p200pp00pq00q000q300qx00r300rv00rw00sd00u400vb00wu00x200yu00yy00z800z900zk010g011d011m011s011w0131013d013z014r015e016j017s0184018z01a701az01ba01cn01dr01fy01gc01h101hp01jm01kx01m401mp01mq01nt01ov01qk01ru01sd01st01v301vq01w501w701wm01ze020u022k023l024l0251026p027d028i028l028y029u02ay02dk02dn02ea02ge02hl02i202if02ih02ik02io02jr02ka02kb02kz02l002ld02lx02ly02nd02nu02or02rh02s002sw02tu02u302uz02v402vi02vn02wt02wu02x602x702yt02z2030c030v032803460347034d035803610370038n038z039e03ao03aq03au03b103bn03co03dl03e903fa03fd03he03hi03id03ii03j303jd03jj03jn03jv03k403l203p403q703qz'],
     ['000o000x0024003b009500b900cr00d400h500hh00ic00m400nu00pz00q600sc00tb00uh00xe00yv00z000zc00zf00zx012b012h013r014m014p01510177017m019e01b301bn01fn01g701gm01h601hl01hs01i801nh01o001qv01r001s101sr01u701uh01vh01vw01w601wk01wv01zm0218021p022x023x024r025j026e026i026x0282029a029t02a702ak02c002ca02dx02e702f802fb02fr02gp02hp02k402kk02lp02m802me02mn02ob02pf02pv02q402qn02si02sl02so02t002t602t902va02w102xw02yv030h031j033n033p033v033z035c0367036r038303b503be03hn03i703ik03jl03k103kg03kn03l803mu03nm03oe03oq03qn03qs03r503rt03st03ty03uh03vp03w703wu03ww03x603xy03zn0408040e043u046g049j04ar04b704b904eu04f904fi04fn04g304ip04o304qt04sp04tn04vi04vr04vx04vz04w004ym04zl04zx050v050x051z052i052o054b054f054x05530557055w0565056o056u05700575057s058c059305f205gm05hd05hk05j105kn05kq05mm05mw05nw05p805pr05ql05qs05ru05sc05vs05w905wv05x605xq05xy05yw05z9060r061d061v062k0639063q064m064y065v',
-     '006k00hv00ix00qz00tu00v300wo00za010o015w01lg01nn01pj01vu020t021402ev02jq02qr02rd02sr02ya02zd03780379037x03i303in03sc03z10403040a040d042f046q048y049n04i704k604kn04mn04mq04pm04v704z9050j0555059205em05gb05im0632'],
+     '006k00hv00ix00qz00tu00v300wo00za010o015w01lg01nn01pj01vu020t021402ev02jq02qr02rd02sr02ya02zd03780379037x03i303in03sc03z10403040a040d042f046q048y049n04i704k604kn04mn04mq04pm04v704z9050j0555059205em05gb05im0632',
+     '00010003000c000y002s0034003e003m004f004m00600065006t006v006x006z00850089008c008t009300aa00aj00ar00ba00d600ff00fj00fv00gc00gh00ie00ii00ir00j900je00jj00k500kf00kp00o200ol00oo00p300p700q100qd00qk00ql00tz00ud00uf00us00v400vt00wh00wq00wx00x900ya00zj00zr01000117011a012a012w014u0158016p016s017d018h019g01a901bt01c301cd01d101fp01fu01h401h501h901hz01i901ik01is01jn01kl01li01lp01me01mr01nd01oa01ou01p301p901qo01ra01rv01tu01u201vi01yf01yt01z001zl020d0229022s0234023g02400244024i025n025s02650278027t028w02a002aw02cj02ck02cs02cw02d202dv02ep02gf02gn02gs02h502jk02nr02oh02oq02q602qx02ss02sx02te02ti02tp02tq02ut02v102v802wj02wv02yx02zi02zy030e032s032t0337033e033m03410344034h0373037a037v037z038s039x03a303ap03av03bl03bs03ck03de03dj03dy'],
     ['002i0044004c004d005g0063006n0070007l0080008z009t00at00bg00c500ca00f400hj00hn00hr00j200ja00kj00ll00qa00qi00s700so00vg00wm00x800xy00y8011h011k013b016001ar01bp01bz01cc01db01dd01dm01dy01ew01lk01lr01ms01nf01og01rg01sb01si01w30215021x022v023r0246024802520264028a02bg02bh02bk02by02c102ec02em02fp02fw02k702o402t402u002vp02w202yk0307030w032w03400353036p039603bg03dn03eh03ej03fk03h903ka03ki03no03oi03oo03pt03q003r103s103sw03tr03tu03yt03zi03zr03zv03zy041d041i044g046a0478047v04ag04b804bx04eh04h804jt04kf04lw04mr04mt04nr04om04p304r104s404v604wi04x504xu04y204y904zu051t0525052m0540057b0586058805cr05df05dv05fd05g205g305ie05jr05oa05od05p905r505tu05yg05yp060c062v062z06400645',
-     '00jk00qo00r000rr010e012x01ii01tj01vj021702l402on02r102sa03b403df03je03jf03kp03q803rd03rs044t047z048904h404o004r604xo059d05a505ys']],
+     '00jk00qo00r000rr010e012x01ii01tj01vj021702l402on02r102sa03b403df03je03jf03kp03q803rd03rs044t047z048904h404o004r604xo059d05a505ys',
+     '000j002b0032004n004r004s0053005d00820094009c00a400a900bp00cd00de00dr00dz00e800f000fb00fz00g600gr00h700jc00k000k800ka00l400m900mi00n100od00pc00pi00q400qm00qs00rf00uw00v900vq00we00wt00xc00xl00yt01090113011b011c012k012o012z015g015k015x016y018a018s019501ak01bs01ck01dx01fh01fo01gp01h701ia01ig01ir01ki01ko01kq01mc01mu01pa01pn01ql01s301sl01t301tm01tn01vz01xg01yr01z101z401zc020y02130237023f023j0247024902540256025q025x0268026n02700279027e027g029d02an02ap02at02bj02bm02bs02c502c802dm02f702f902fz02g102kf02kh02kv02l302m502mf02n802na02oo02pe02pk02q102qu02rz02sk02sm02u102ua02ue02v202vs02y60318031h031u032u033x034m036d036q0386039503ab03b203bd03cg03cu03cz03d403ds03eq03fg03gt03hm03im03j603jg03k503k903kt03lr03mn03nx03oj03ou03p703r2']],
   3: [
     ['0072008m00c000cn00dw00go00gv00j000kk00l000ni00pu00qr00ti00u000u500v600va010v0120013f013m017c017w019w01ac01cu01i201ji01k401kw01ly01qt01uf01xq01y901zi0203021i026u028s029b02a102ag02as02gw02hx02lm02o702p602pu02xg02xi02xn02xo02xq02xu032f033g033k034r035b035p036a036v0382038f038j03a703f503gl03l403ry03xi03z30405041p048s04gh04hy04kp04oa04r504rl04tw04wa04wg04wl04yc04yd054105620580058w05cb05fg05fm05hn05hz05iy05jj05l405mx05sh05tb05vy05xw060m061t064306ce06dh06hv06i006jn06np06rv06th06ye070z071x0738073g074b0770078t07ck07f107hi07ig07il07j707jz07n907nf07ng07om07p707pa07t607v707vc07xe07yi07yt0843085i087y088w08bd08cc08es08gs08kn08lb08lj08lq08ma08qg08re08ry08ty08vj08w008wl08x6092f097n09a509k209ky09u909wz09zf0a260a490a800aad0aly0ao20azs0b3j0b420b750b8u0b970b9i0bka0bm00bnu0bo30boe0bor0br90bt60bwn0bxy0c4v0c5h0c9g0cc60ccr0cfj0ch40ch60ckj0ckp0clr0cno0cvg0cwx0cz40d7t0d8f0d9t0da40day0dc90dde0df10dfg0dfy0dg40dk60dnq0dob0dpj0duj0e360e6o0ebk0egh0elj0ems0err0eyx0f0y0f260f2f0f360f4j0f4q0f690f7c0fbk0fc40fcs0fe70feu0ffw0fg20fhz0fi70fnf0fo10fpf0frh0ft10ft20fth0fto0fvy0fw30fwg0fz50fzz0g2b0g990gdl0ge00giw0gk80glv0gmd0gpc0gsg0gsn0gtw0gwt0gx40gyv0gz70gzt0h1b0h4v0hag0hfy0hgu0hl10hsq0i0e0i1g0i20',
-     '006200df00p900tk00w3014601bl01d601d901hf01qr01tc01z6025y02wh032d033903f703n903od03rn03t8041y042c048j04j904lv0526055q06dn06nu06ny07bo07l507ne07pc07yb07yp08f008i908t408un08y7097c098t09u509yd0aan0av40ayg0b4j0b8r0bwk0bwz0c590c950clk0d000dai0dfu0dhr0dky0f280f2u0fco0fh00fhp0fij0fjf0fka0g340gbq0gku0goc0gtx'],
+     '006200df00p900tk00w3014601bl01d601d901hf01qr01tc01z6025y02wh032d033903f703n903od03rn03t8041y042c048j04j904lv0526055q06dn06nu06ny07bo07l507ne07pc07yb07yp08f008i908t408un08y7097c098t09u509yd0aan0av40ayg0b4j0b8r0bwk0bwz0c590c950clk0d000dai0dfu0dhr0dky0f280f2u0fco0fh00fhp0fij0fjf0fka0g340gbq0gku0goc0gtx',
+     '0014001e00360045004k0067009h00c900cz00d500et00f200gu00ku00li00rh00s800u200vp018m01a801di01ec01gw01k701na01nr01ow01pf01qe01r201rh01sk020b020x021t024k029y02cl02en02gz02ka02n902r602r702um02wq02xv0314034x035h036i036y038i03bv03co03ew03fe03fq03gi03gu03ky03lh03lw03nf03ot03s403s703t403vx03wy040y0420042j047c0483048m04al04b104f804jd04mi04of04q104t204tm04uq04ur04yo04zc0533054g0569057x05az05bv05ch05er05gh05h305w005ym05zr0611062b064h065m06a806is06or06r406uv06y8070g075r076v077j078q07aj07aw07df07e407gj07ht07iu07l907le07r307sr07up07w307zk0816081q0884089f08ce08e108im08ir08l208on08pr08sk08v208vf08vm08vu08y4090v091i09do09fj09gf09gy09oz09pp09rz09va0a330a3u0a6u0a7r0aha0ahv0ajk0an60aqn0axr0b3f0b7h0b8z0b9v0bfp0bhp0bhu0bi70bit0bkl0blb'],
     ['000m002d002t004o0052006c008f008j009100ae00ap00c700d100db00dc00e400i800jx00kg00lu00qp00su00tm00ub00um00yn010n011q01260137013u014d0157017f0182019o01av01ax01b101co01e101fq01ge01ha01i001n601o301ox01pp01qp01rm01s201sa01tr01uh01un01we01ym020e025p0271027b0288028n0294029h02a302ac02aj02br02ci02cu02eg02ew02fi02fn02hh02hi02im02jm02k802ms02mv02nz02o102o302r002rb02s802sq02tf02tn02tz02ug02v902vl02w702zq0308030d030t033w035m0365036s037k037w038g038k03910393039403a603c303eg03gw03gx03j703jh03jt03l903lb03mg03mr03n103p603qa03ql03r403sp03ya03yj04310434043o04580466047x04a904az04ba04c804cv04db04dw04hi04i404iu04j104lc04m404n704nb04on04pi04qc04se04sl04wb04wv04z805070523053f054c0554057a057q059q05a205a905ax05be05bu05cf05ed05fb05hk05hs05i505ip05n405ni05nn05nv05ow05pj05pq05py05qa05u605wn05x205x905xz05yn05za05zl060s0633063v064r065g066g067y068s068t069r06bb06cf06e206ec06fd06ff06fu06ij06ip06ir06jf06lo06mi06nb06o906on06qs06s006s506sg06sn06t606vg06xb070h070t0717071f072a073w074u074x0750076t078807bc07bf07bj07bu07fv07g207h007h407hm07hn07ii07j607lb07ln07ly07m007me07o107oe07ol07qf07r507rj07rs07rz07s807t507vt07wq081v082i083w085b0870087o0881088u089e089g089u08br08cu08dl08hg08if08lm08mx08nn08nt08o708pk08r508r708sm08u808u908xt',
-     '003800ag00bw00gy00kc00la00p600qc00qu00wi013q01e201ea01el01fe01k801kn01qw01z802dl02he02jg02mh031i035r038u03ei03kz03n803np03oh03pr03se03tg043r046o047g04g504jw04o204yp053e054i054w056b05bm05d305il05ju05l605lc05lf05q805ss05xk068l069m06ed06ke06vj071a071u072h072m074s078f079r07d507eb07tv07uh07xw080l086c08au'],
+     '003800ag00bw00gy00kc00la00p600qc00qu00wi013q01e201ea01el01fe01k801kn01qw01z802dl02he02jg02mh031i035r038u03ei03kz03n803np03oh03pr03se03tg043r046o047g04g504jw04o204yp053e054i054w056b05bm05d305il05ju05l605lc05lf05q805ss05xk068l069m06ed06ke06vj071a071u072h072m074s078f079r07d507eb07tv07uh07xw080l086c08au',
+     '001c002o0041004l005k005u0068006f006w009b00bh00cx00e500gi00iz00jl00m000n200nk00nl00pr00sk00tt00ux00ve00y600ye00z400zd0108010c010z015d017x01ag01b601bq01bv01cz01dz01fd01fs01hi01j401j501j901kb01l201lc01m601mj01nk01nz01o501oy01qh01rz01s501v201w701ye01za01zx020m0210022d022y024l024w0259026d026g0275027r028d02970299029i02ad02cx02ee02eo02ex02fy02gk02gq02h202hr02il02jv02k002l502mo02od02oi02po02qq02qz02r902rf02rx02s402t302uc02ve02wi02wk02xb02xe02zt02zu030l0317032o032q033m033o035d039w03a803ay03b103b803bj03bm03c703d603ga03ix03jp03k503ld03m003n603ov03p903qr03sl03t303td03v703vk03x503xd03xm03yh03ze041u0421042t042y043x04540457045o0469046m048l04at04ay04be04bq04dc04df04dq04e404g704gb04io04jy04k104ke04kh04l304lg04lh04lt04mc04py04rs'],
     ['000z00150030003q003y0064006r00760077007u008p00af00ah00f500g500ge00gs00j700ld00lw00mh00ms00n300n700ra00uy00vi00w00107010m010t010w0115011901230127012d012r013g0176018r018x019701b001bi01bw01c001c501ef01ff01fr01g801i301kc01mt01nl01qg01r701rg01ta01tp01ul01v001vl01vw01w601wn01wx01wz021f022l0231025a026e028f028k029502ip02ir02j902le02ml02mp02n102ne02nm02o202px02q502r402sg02t202tm02tv02v6030i031x032e033v034a034i035f035j035n036h037b038x0397039b03bh03dn03ea03f403gy03hr03hy03if03il03j903lk03pg03qv03sf03uj03vl03wa03xc03xw03yd03yl042q044x045m046b046s0492049j04b904bm04br04bw04cl04fa04g304ig04iw04jf04jp04k504n104p104q604q804qu04r004s004st04tj04v004v204vh04vn04w104wp04y104ya051u051y052l052v0538053s054f0558055d055u056q057u0587058j0594059a059m059z05a805aq05b405bf05bi05bj05bn05by05ck05d805ek05fw05gc05h105hb05hg05hu05hx05id05ii05j805jc05kd05ks05l505lj05ll05ln05m005n005n705n805nl05oq05ov05oz05p605p805pc05ph05ps05q105ro05u205we05x505y805z505zj061w062c063j064d0651065t066j068d069c069y06ao06az06bo06c106d806dv06e806g406g906gd06gt06hi06i806if06ja06je06jh06jt06l306nl06ns06qf06qh06qq06r906ss06u106ub06ug06vr06vv06w006w706wh06x106x406yn06zp0701070l07210739076c07a207as07bm07cy07eg07ej07g807h107hg07i307ie07ij07jr07kl',
-     '009g009j00ej00ht00ik00iq00oq00s400sj00xj013k0156017301f701js01lg01mg01nj01q6022e022g0233023h025u027a029k02a602db02e802hm02lj02p002yd02ys036x03b903hu03kx03mi03yo043z045y04bb04dn04go04ny04po04pz04xd04zp050a05bd05c605dx05fx05hw05i705js05k105o405pl05rh0642065q067o06fy06hf06kl06uo06wo073d0766078m07an07k0'],
+     '009g009j00ej00ht00ik00iq00oq00s400sj00xj013k0156017301f701js01lg01mg01nj01q6022e022g0233023h025u027a029k02a602db02e802hm02lj02p002yd02ys036x03b903hu03kx03mi03yo043z045y04bb04dn04go04ny04po04pz04xd04zp050a05bd05c605dx05fx05hw05i705js05k105o405pl05rh0642065q067o06fy06hf06kl06uo06wo073d0766078m07an07k0',
+     '0004000d000i001v0022002y004h004v006h006j007o008o00ay00c400cc00cv00d900dx00e600en00fl00g300gt00gz00hq00i400id00ih00in00iy00ji00jj00kd00l700lt00mg00mu00na00o100o800pi00q200q300q900tn00vv00vw00w400w700wa00yj00z200z300z900zv00zw010p011f011i012c013l0140015h015q019301a701ao01ct01dp01e601e901ee01ey01f601fb01fj01g301gq01gs01gy01h801hu01hz01ik01iq01k301kj01l801le01mh01mk01ml01n001ns01nt01q701qc01rr01s401t601th01tl01tx01ua01v301vs01ws01y401yk01zs020u020v022k0234023o024a024m0257025l025m0263026v029c029p02bv02cg02ed02ez02g602hb02hs02ib02id02in02ju02lq02mg02n402nl02o502oh02pd02pn02q002rt02tg02tl02tx02v102vm02vn02vo02wa02wz02x802yw02z202zg030r03220327033f033t03610369036c036u037703800384038d038e03aa03aq03bn03ch03cm03cp03cr03dc'],
     ['0005000q000x001w002a002g003s0042004d004e004q005s006l007d007j008z009s00a500a600am00aw00b900d200d300d400ek00es00fk00fq00fr00gl00hj00ip00iw00jb00jm00kj00m400m700ma00mj00np00ny00nz00o500o900oa00ok00pa00pv00q500q600rj00rk00rm00st00sv00t400tb00tr00ua00ue00uh00w500xa00xz00zf0105010s010u011o012h012i0139013a013b01480155015s017p017v01800186018j0192019401ad01ar01b201b501ci01db01em01f801f901g701gm01h201hn01i601id01ij01im01iw01jl01jt01ju01k901l501l601lk01m001mo01ob01pe01ph01pq01pu01py01qa01qv01r601s001s801tb01tz01uu01vh01vt01wc01xn01xv01yd01yj01z501z701zm01zu021d021p021z022t023d023i024d024h025g025j0269026i027i02820287028c0298029t02a402a702ab02bk02bw02c002cc02cy02dy02ec02ei02f602fa02fe02gc02gu02hp02hu02iy02jw02jy02kd02km02kq02lp02pc02qh02qn02sj02t902ta02th02ts02tw02vp02vr02yf02yr02z3030o030z03130316031l032m032r033z034q034z03600367036r036w037l0396039m03a903ad03bf03cw03d503eh03em03fm03h203h303h603hf03ho03j503kn03l303lj03lm03lu03m103m203md03mv03na03oq03oz03ps03qf03qn03r503r703rg03rh03rk03rm03s103sn03tp03tt03u003vc03wb03ww03xy03yu03yv03zn040g040i0410041k041t042u043l043y0441044g044j044k044w044y045r047b047p0486048t04ab04d804e704ep04eu04ez04gg04i204jj04jk04jx04jz04ll04lz04mf04mv04mw04ow04qk04ql04qs04qt04rf04rh04rx04so04t504tn04tr04u904uu04v404vi04vl04vr04vs04wo04x104x304x504xh04xn04y404yi04ym04zj050x0515051e051p053l053m054q0561056s056u056z059i05cu05do05e405ec05eh05et05fn05g505gg05gu05gx05ie05j405j705jp05k505k605ld05m205m805mk05nj05nw05oj05p305pb05pd05pe05pr05q005q905qj05ql05ri05rr05ru',
-     '0008001z002m00cb00hc00jq00mp00of00qz00t900w200wo013t015t0168019s019v01al01cb01cf01it01ix01jb01pc01q201r301r901vu01vv01wo01xp0217021j0227029g02gr02h602q202q902rc02rd02vd035t035u036k0379037r039d03lz03ob03om03ph03x803yc042f043w044t045x046k0470048q048y049t04a404bd04i704k604mq04o004w504z00517055f056g05cx05em05j505on05pk'],
+     '0008001z002m00cb00hc00jq00mp00of00qz00t900w200wo013t015t0168019s019v01al01cb01cf01it01ix01jb01pc01q201r301r901vu01vv01wo01xp0217021j0227029g02gr02h602q202q902rc02rd02vd035t035u036k0379037r039d03lz03ob03om03ph03x803yc042f043w044t045x046k0470048q048y049t04a404bd04i704k604mq04o004w504z00517055f056g05cx05em05j505on05pk',
+     '0003000h0019001j001o002e002x0035003m003n003t004m004n005d006g006o006s007c007g00850089008b0096009a009k009l00a000a900aa00ad00an00b400br00ct00cy00d800dl00dy00e300eq00er00ew00ex00fz00gr00iu00j100jc00jp00jt00jv00jz00k600ki00kn00l600lc00me00ne00o400ol00or00ov00p700p800q000qe00ql00r500s100sr00t100td00tg00ud00v100vb00w800wq00x900y700yp00ys00yt00yu00z800zk00zr010g0111011b011n0129012g012m012u013v013z0143014o014y015e015g015u015y016l0172017b017r017s017u0181018k018t018z019a019n019x01ae01ai01ba01cl01ep01ez01fp01fy01gb01gc01gd01gk01h701hp01i901ig01iz01jm01k201kk01kl01kt01lh01ll01lm01m401m701md01mp01mr01mx01n901ng01o601od01ok01ol01on01oq01ou01p501p901ps01qo01re01ru01s901st01u501ug01v601v701v801v901vb01vd01vi01vn01vr01w401ww01x6'],
     ['000o0010001i003b003g004c004u005c005g005m005o005w0069006b006n0070007v00800081008l009000a200c500ds00ee00fg00g000g100gp00hh00i600j200jw00ml00mo00pj00qa00qi00re00rt00sy00t200to00up00vs00w100w900x800xe00xs00xy00y800yv00z7011g011k012p012s0138013r014i014j014l014m014n0166016a016q0179017m017z018y019d019u01an01bz01ds01dy01e801eg01g201gg01gz01hl01i801il01k601l301la01lr01nf01nh01of01p601pz01rl01s101tf01tw01w301x301xb01xi01yl01zp01zv02050209020c020i02150218021a021k021x0223022n022r022x02460248024n024p024r0264029a029x02ak02bb02bg02bq02ca02dx02dz02e702ef02fb02fp02ft02ht02i002i602jj02lv02lz02m602mu02o002o402ot02ov02pv02pw02si02t402t602tr02ul02va02vc02vu02w102w202wd02x102yv030q032b032w033p034e035y0366036p036t037s039l039n03a103ax03d703f203gb03ge03h103hh03i703ip03jl03jw03km03l503ll03m303mc03mu03mw03no03o203oc03oi03ow03q003r103rt03sg03st03sw03t103tr03tu03uh03ui03w903wr03xa03ye03yk03zi03zr03zv03zy0408040e040m0415043t044c04500451045e045j047v048f049m04an04dm04f004fl04fu04gd04ia04if04ip04ja04jq04jt04jv04lb04n904nr04o304os04qr04r104sp04v604w004wi04xu04z104zx04zz050v0525052m052o053h0540054405530557056o0586058k058r05930599059l05c905cd05dv05g005g205g305gm05gz05hd05ix05le05mw05oa05od05oh05p105p905r505sa05sv05t2',
-     '0025005f006k009r009z00da00ia00ix00jk00m200r000s000tu00un010e012x015w018p01hb01ii01n101nn01pj01r401tj020t023n02cm02de02ev02i102jl02jq02l402on02qr02r102sa02ub039o03by03dp03hv03jf03kp03pj03qp03xx040a046q049n04e204h404kc04kn04r604sn04ue04zr050j051i05a505c205cw05gb05im05no05ok05os05qc05se05ys05zn0625063o']]}/*END*/;
+     '0025005f006k009r009z00da00ia00ix00jk00m200r000s000tu00un010e012x015w018p01hb01ii01n101nn01pj01r401tj020t023n02cm02de02ev02i102jl02jq02l402on02qr02r102sa02ub039o03by03dp03hv03jf03kp03pj03qp03xx040a046q049n04e204h404kc04kn04r604sn04ue04zr050j051i05a505c205cw05gb05im05no05ok05os05qc05se05ys05zn0625063o',
+     '000g0021002b002s003r003v004j004r0065006a007b007e008u0094009i00a400ar00au00ax00az00bb00be00bf00bp00ce00cg00ci00d600de00dk00dr00dv00f000fb00fj00fv00fw00g200g900gh00h700hl00i900ig00ii00it00j600jd00k800k900l300ln00m900mi00ng00o200od00oo00ps00qb00qd00qm00qx00rf00rv00sf00sp00t800tv00tw00tz00uf00us00uv00vj00vq00vx00wg00wt00x400xc00y000y100ya00yy00zj00zn00zs0102010401090116011c011d012l012z0130013d014r014x015k015x0167016c016h016p016s016y018a018s018w019g01af01bd01bf01bs01bt01c301cq01cy01d301d501dg01dr01es01ex01fm01gu01gv01h401h901ia01is01jg01lz01m801ny01ov01p301p701pd01pn01q901qq01r101ra01rv01s301sc01t301tu01u001u201uy01va01vm01w001w501wa01wf01wm01wr01y601yf01z301ze01zl01zr020p023q023t024i024j0256025o025q025x0267026n026p']]}/*END*/;
 </script>
 <script id="core">
 /* The rules of the game, with no screen code. Cards are 0-51: suit = card/13 (hearts, diamonds, clubs, spades), rank = card%13 (0 is the ace, 12 the king). */
@@ -172,7 +184,7 @@ const Core = (() => {
   }
   // Rule 1: aces turned over in the deal decide what happens
   const aces = g => g.tab.filter(t => rank(last(t)) === 0).length;
-  const verdict = n => n === 0 ? 'redeal' : n === 1 ? 'choose' : 'play';
+  const verdict = n => n < 2 ? 'choose' : 'play';
 
   const canFound = (g, c, f) => suit(c) === f && rank(c) === g.found[f].length;
   // Rule 2: an empty column takes only its own king: hearts 1st, diamonds 2nd, clubs 3rd, spades 4th
@@ -264,11 +276,10 @@ const use = s => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s${s}"
 const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 
 /* ---------- card pictures ---------- */
-const L = 28, M = 50, R = 72, PIPS = [
-  [[M, 88]], [[M, 58], [M, 118]], [[M, 56], [M, 88], [M, 120]], [[L, 58], [R, 58], [L, 118], [R, 118]],
-  [[L, 58], [R, 58], [M, 88], [L, 118], [R, 118]], [[L, 56], [R, 56], [L, 88], [R, 88], [L, 120], [R, 120]],
-  [[L, 56], [R, 56], [M, 72], [L, 88], [R, 88], [L, 120], [R, 120]], [[L, 56], [R, 56], [M, 72], [L, 88], [R, 88], [M, 104], [L, 120], [R, 120]],
-  [[L, 53], [R, 53], [L, 76], [R, 76], [M, 87], [L, 99], [R, 99], [L, 122], [R, 122]], [[L, 53], [R, 53], [M, 64], [L, 76], [R, 76], [L, 99], [R, 99], [M, 111], [L, 122], [R, 122]]];
+// symbol places as on a standard pack: T, U, V, B are the four rows, from top to bottom, and N the middle
+const L = 31, M = 50, R = 69, T = 25, U = 55, N = 70, V = 85, B = 115, pair = (...ys) => ys.flatMap(y => [[L, y], [R, y]]), PIPS = [
+  [[M, N]], [[M, T], [M, B]], [[M, T], [M, N], [M, B]], pair(T, B), [...pair(T, B), [M, N]], pair(T, N, B),
+  [...pair(T, N, B), [M, 47.5]], [...pair(T, N, B), [M, 47.5], [M, 92.5]], [...pair(T, U, V, B), [M, N]], [...pair(T, U, V, B), [M, 40], [M, 100]]];
 const pip = (s, x, y, z, f) => `<use href="#s${s}" x="${x - z / 2}" y="${y - z / 2}" width="${z}" height="${z}"${f ? ` transform="rotate(180 ${x} ${y})"` : ''}/>`;
 function court(s, r) {
   const main = s < 2 ? '#c8202b' : '#1f3f73', deep = s < 2 ? '#8f1420' : '#142b52', gold = '#f0b72f', skin = '#f3cfae', hair = ['#7a4a21', '#b9772b', '#3a2a20', '#5b3a22'][s];
@@ -277,15 +288,16 @@ function court(s, r) {
     : `<path d="M31 65c0-12 14-18 28-15 8 2 11 8 10 15Z" fill="${main}"/><path d="M60 52c4-8 12-10 19-7-3 7-10 11-19 11Z" fill="${gold}"/><path d="M31 62h38v5H31Z" fill="${deep}"/>`;
   const back = r === 11 ? `<path d="M31 104V78c0-22 38-22 38 0v26Z" fill="${hair}"/>` : `<path d="M34 86V70h32v16Z" fill="${hair}"/>`;
   const beard = r === 12 ? `<path d="M37 79c2 5 7 3 13 3s11 2 13-3c0 14-5 22-13 22s-13-8-13-22Z" fill="${hair}"/><path d="M45 86c3 2 7 2 10 0" stroke="${skin}" stroke-width="2" fill="none"/>` : `<path d="M46 87c2 2 6 2 8 0" stroke="#a8483c" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  return `<g class="many"><rect x="14" y="40" width="72" height="92" rx="4" fill="${s < 2 ? '#fdeee6' : '#e8eef8'}"/>${back}
+  const half = `<g clip-path="url(#half)"><g transform="translate(10 -20.400) scale(.8)">${back}
   <path d="M14 132v-12c4-15 18-20 36-20s32 5 36 20v12Z" fill="${main}"/><path d="M50 100 36 103l14 29 14-29Z" fill="${gold}"/><path d="M14 132v-12c2-7 6-12 12-15l4 27ZM86 132v-12c-2-7-6-12-12-15l-4 27Z" fill="${deep}"/>
-  <path d="M44 90h12v11l-6 7-6-7Z" fill="#e0b592"/><ellipse cx="50" cy="78" rx="13" ry="16" fill="${skin}"/><circle cx="45" cy="76" r="1.700"/><circle cx="55" cy="76" r="1.700"/>${beard}${hat}
-  <g fill="#fff">${pip(s, 50, 121, 15)}</g><rect x="14" y="40" width="72" height="92" rx="4" fill="none" stroke="${deep}" stroke-width="1.500"/></g>`;
+  <path d="M44 90h12v11l-6 7-6-7Z" fill="#e0b592"/><ellipse cx="50" cy="78" rx="13" ry="16" fill="${skin}"/><g fill="#2a2020"><circle cx="45" cy="76" r="1.700"/><circle cx="55" cy="76" r="1.700"/></g>${beard}${hat}</g></g>`;
+  return `<g class="many">${half}<g transform="rotate(180 50 70)">${half}</g><path d="M22 67.500h56v5H22Z" fill="${gold}"/></g>`;
 }
 function face(c) {
-  const s = C.suit(c), r = C.rank(c), ink = s < 2 ? '#c8202b' : '#1b1b1b', lab = ['A', 2, 3, 4, 5, 6, 7, 8, 9, 10, 'J', 'Q', 'K'][r];
-  const mid = r > 9 ? court(s, r) : `<g class="many">${PIPS[r].map(([x, y]) => pip(s, x, y, r === 0 ? 58 : r > 7 ? 21 : 24, r && y > 90)).join('')}</g>`;
-  return `<svg class="f" viewBox="0 0 100 140"><rect width="100" height="140" rx="6.500" fill="#fff"/><g fill="${ink}"><text x="6" y="30" font-size="33" font-weight="700" font-family="Segoe UI,system-ui,sans-serif"${r === 9 ? ' textLength="34" lengthAdjust="spacingAndGlyphs"' : ''}>${lab}</text>${pip(s, r === 9 ? 54 : r === 11 || r === 12 ? 46 : 42, 19, 23)}${mid}<g class="one">${pip(s, 50, 90, 66)}</g></g></svg>`;
+  const s = C.suit(c), r = C.rank(c), ink = s < 2 ? '#dc0f1a' : '#141414', lab = ['A', 2, 3, 4, 5, 6, 7, 8, 9, 10, 'J', 'Q', 'K'][r];
+  const mid = r > 9 ? court(s, r) : `<g class="many">${PIPS[r].map(([x, y]) => pip(s, x, y, r === 0 ? 52 : 19, y > N)).join('')}</g>`;
+  const corner = `<text x="11.500" y="19" text-anchor="middle" font-size="${r === 9 ? 19 : 21}" font-weight="700" font-family="Segoe UI,system-ui,sans-serif"${r === 9 ? ' textLength="19" lengthAdjust="spacingAndGlyphs"' : ''}>${lab}</text><g class="cs">${pip(s, 11.5, 28.5, 13)}</g>`;
+  return `<svg class="f" viewBox="0 0 100 140"><rect width="100" height="140" rx="6.500" fill="#fff"/><g fill="${ink}">${mid}${corner}<g transform="rotate(180 50 70)">${corner}</g></g></svg>`;
 }
 const BACK = `<svg class="b" viewBox="0 0 100 140"><rect width="100" height="140" rx="6.500" fill="#fff"/><rect x="5" y="5" width="90" height="130" rx="4" fill="url(#lat)"/><rect x="9" y="9" width="82" height="122" rx="3" fill="none" stroke="#ffffffb3" stroke-width="1.500"/></svg>`;
 const els = [...Array(52).keys()].map(c => {
@@ -303,7 +315,7 @@ function measure() {
   const W = table.clientWidth, H = table.clientHeight, thin = W < 600, f = thin ? .07 : .15, pad = thin ? 8 : 20;
   const cw = Math.max(34, Math.min((W - 2 * pad) / (7 + 6 * f), (H - pad) / 5, 176)), ch = cw * 1.4, x0 = (W - cw * (7 + 6 * f)) / 2;
   D = { W, H, cw, ch, x: i => x0 + i * cw * (1 + f), y: pad * .7, ty: pad * .7 + ch + Math.max(12, ch * .13) };
-  table.style.setProperty('--cw', cw + 'px'); table.style.setProperty('--ch', ch + 'px'); table.classList.toggle('small', cw < 74);
+  table.style.setProperty('--cw', cw + 'px'); table.style.setProperty('--ch', ch + 'px'); 
   const put = (e, x, y) => { e.style.left = x + 'px'; e.style.top = y + 'px'; };
   put(sStock, D.x(0), D.y); sFound.forEach((e, i) => put(e, D.x(3 + i), D.y)); sTab.forEach((e, i) => put(e, D.x(i), D.ty));
 }
@@ -317,6 +329,9 @@ function place(c, x, y, z, up, play) {
 }
 function draw() {
   if (!g) return;
+  for (const e of els) e.classList.remove('tight', 'flat');
+  for (const a of [g.stock, ...g.found]) a.slice(0, -1).forEach(c => els[c].classList.add('flat'));
+  g.waste.slice(0, -3).forEach(c => els[c].classList.add('flat'));
   g.stock.forEach((c, i) => { const o = Math.floor(i / 8) * 1.2; place(c, D.x(0) + o, D.y + o * .6, i, false, false); els[c].style.cursor = 'pointer'; });
   const n = g.waste.length, fan = Math.min(g.fan, n);
   g.waste.forEach((c, i) => { const k = Math.max(0, i - (n - fan)); place(c, D.x(1) + k * D.cw * .5, D.y, i, true, i === n - 1); els[c].style.cursor = ''; });
@@ -326,7 +341,7 @@ function draw() {
     const room = D.H - D.ty - D.ch - 6, nd = Math.min(g.down[i], t.length - 1), nu = Math.max(0, t.length - 1 - nd);
     const dn = nd ? Math.max(D.ch * .035, Math.min(D.ch * .11, (room - nu * D.ch * .27) / nd)) : 0, upw = nu ? Math.min(D.ch * .27, (room - nd * dn) / nu) : 0;
     let y = D.ty;
-    t.forEach((c, k) => { place(c, D.x(i), y, k + 1, k >= g.down[i], k >= g.down[i]); els[c].style.cursor = ''; y += k < g.down[i] ? dn : upw; });
+    t.forEach((c, k) => { place(c, D.x(i), y, k + 1, k >= g.down[i], k >= g.down[i]); els[c].classList.toggle('tight', k >= g.down[i] && k < t.length - 1 && upw < D.ch * .255); els[c].style.cursor = ''; y += k < g.down[i] ? dn : upw; });
   });
   $('mode').textContent = (g.level === undefined ? '' : LEVELS[g.level] + ', ') + 'Deal ' + g.draw;
   $('score').textContent = g.score.toLocaleString(); $('moves').textContent = g.moves; $('time').textContent = clock(secs);
@@ -342,20 +357,20 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(pack())); } cat
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 
 /* ---------- dealing: rule 1 ---------- */
-function pick(two) {
-  const all = DEALS[opt.draw][opt.level][two].match(/.{4}/g), fresh = all.filter(d => !used.includes(d)), from = fresh.length ? fresh : all;
+const ask = () => { $('askh').textContent = C.aces(g) ? 'One ace showing' : 'No aces showing'; $('ask').hidden = false; };
+function pick(kind) {
+  const all = DEALS[opt.draw][opt.level][kind].match(/.{4}/g), fresh = all.filter(d => !used.includes(d)), from = fresh.length ? fresh : all;
   const d = from[Math.floor(rnd() * from.length)];
   used = used.filter(u => u !== d).concat(d).slice(-1500);
   return parseInt(d, 36);
 }
-function newDeal(tries = 0) {
-  const id = ++dealId;
-  let deck = C.shuffle(rnd); const shown = C.aces(C.deal(deck, 3));
-  if (shown) deck = C.shuffle(C.seeded(pick(shown > 1 ? 1 : 0)));   // the shuffle decides how many aces show; the level decides which deal
+function newDeal() {
+  dealId++;
+  // the shuffle decides how many aces show; the level decides which deal with that many
+  const shown = C.aces(C.deal(C.shuffle(rnd), 3)), deck = C.shuffle(C.seeded(pick(shown > 1 ? 1 : shown ? 0 : 2)));
   g = C.deal(deck, opt.draw); g.level = opt.level; hist = []; secs = 0; warned = false; phase = 'deal'; $('ask').hidden = true;
   draw(); const n = C.aces(g), v = C.verdict(n);
-  if (v === 'redeal') { say('No aces showing, so the cards are being dealt again.', 5000); setTimeout(() => id === dealId && newDeal(tries + 1), tries ? 850 : 1400); return; }
-  if (v === 'choose') { hush(); phase = 'ask'; $('ask').hidden = false; $('playon').focus({ preventScroll: true }); }
+  if (v === 'choose') { hush(); phase = 'ask'; ask(); $('playon').focus({ preventScroll: true }); }
   else { phase = 'play'; say(WORDS[n] + ' aces showing, so you have to play this one.', 4500); }
   draw(); save();
 }
@@ -493,7 +508,7 @@ function noMoves() {
 }
 function rules() {
   dialog('How to play Super Solitaire', `<p>Move all 52 cards to the four piles at the top right, each suit from ace up to king. In the columns, build down in alternating red and black.</p>
-  <section><h3>The deal</h3><ul><li>No aces showing: the cards are dealt again automatically.</li><li>One ace showing: play on, or deal again.</li><li>Two or more aces showing: you have to play it.</li></ul></section>
+  <section><h3>The deal</h3><ul><li>No aces, or one ace, showing: play on, or deal again.</li><li>Two or more aces showing: you have to play it.</li></ul></section>
   <section><h3>The kings</h3><p>An empty column takes only its own king. A king dealt somewhere else stays put until its own column is empty.</p></section>
   <div class="kings">${[0, 1, 2, 3].map(i => `<span${i < 2 ? ' class="r"' : ''}>K${use(i)}</span>`).join('')}${[5, 6, 7].map(() => '<span class="n">No king</span>').join('')}</div>
   <section><h3>Levels</h3><p>Every deal at every level can be won, even “Impossible”. The higher the level, the fewer ways there are to do it.</p></section>
@@ -545,7 +560,7 @@ function start(data) {
   const s = data?.g ? data : load();
   if (s?.opt) opt = { ...opt, ...s.opt }; if (s?.st) st = { ...st, ...s.st }; if (s?.used) used = s.used;
   root.dataset.felt = opt.felt; measure();
-  if (s?.g && (s.phase === 'play' || s.phase === 'ask')) { g = s.g; hist = s.hist || []; secs = s.secs || 0; phase = s.phase; $('ask').hidden = phase !== 'ask'; draw(); } else newDeal();
+  if (s?.g && (s.phase === 'play' || s.phase === 'ask')) { g = s.g; hist = s.hist || []; secs = s.secs || 0; phase = s.phase; if (phase === 'ask') ask(); draw(); } else newDeal();
   sized.observe(table);
 }
 window.claude?.hot?.snapshot(pack);
