@@ -1,0 +1,12 @@
+/* The Quiet Swans - the taxi rank: a sign on a pole and yellow lettering on the road. */
+import * as THREE from 'three';
+import{GB,C}from'./build3d.js';
+export function initStreets(scene){if(!TRANK.length)return;const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;};
+ const g=new GB(),[px,py]=TRANK.pole,f=TRANK[0],s=Math.sin(f.a),c=Math.cos(f.a);g.bar([px,0,py],[px,2.75,py],.035,C('#a9adb0'),8);const m=new THREE.Mesh(g.geo(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.4}));m.castShadow=true;scene.add(m);
+ const sg=cv(256,320,(k,w,h)=>{k.fillStyle='#fff';k.fillRect(0,0,w,h);k.strokeStyle='#1d5a34';k.lineWidth=10;k.strokeRect(9,9,w-18,h-18);k.fillStyle='#1d5a34';k.textAlign='center';k.font='700 78px sans-serif';k.fillText('TAXI',w/2,112);k.font='700 62px sans-serif';k.fillText('ZONE',w/2,188);k.fillRect(56,238,130,14);k.beginPath();k.moveTo(214,245);k.lineTo(176,218);k.lineTo(176,272);k.fill();});
+ // the board faces along the kerb, so you read it walking up the street
+ for(const q of[0,1]){const b=new THREE.Mesh(new THREE.PlaneGeometry(.56,.7),new THREE.MeshStandardMaterial({map:sg,roughness:.6}));b.position.set(px+(q?-s:s)*.04,2.35,py+(q?-c:c)*.04);b.rotation.y=f.a+(q?Math.PI:0);scene.add(b);}
+ const rd=cv(512,256,(k,w,h)=>{k.clearRect(0,0,w,h);k.fillStyle='#e8c23a';k.textAlign='center';k.font='700 190px sans-serif';k.fillText('TAXI',w/2,200);k.globalCompositeOperation='destination-out';for(let i=0;i<900;i++){k.globalAlpha=.5;k.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*3,2);}}),
+  mt=new THREE.MeshStandardMaterial({map:rd,transparent:true,roughness:.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),ln=new THREE.MeshStandardMaterial({color:'#e8c23a',transparent:true,opacity:.8,roughness:.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+ const put=(x,y,w,l,mat)=>{const b=new THREE.Mesh(new THREE.PlaneGeometry(w,l),mat);b.rotation.order='YXZ';b.rotation.y=f.a+Math.PI;b.rotation.x=-Math.PI/2;b.position.set(x,.03,y);b.receiveShadow=true;scene.add(b);};
+ TRANK.forEach((q,i)=>{put(q.x+s*2.95,q.y+c*2.95,1.9,.12,ln);if(i===2)put(q.x-s*3.05,q.y-c*3.05,1.9,.12,ln);put(q.x-f.lx*1.15,q.y-f.ly*1.15,.1,6.1,ln);put(q.x+s*.2,q.y+c*.2,1.7,1.5,mt);});}

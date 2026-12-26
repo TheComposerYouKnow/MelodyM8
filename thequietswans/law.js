@@ -1,0 +1,65 @@
+/* The Quiet Swans - the law, done properly: you are arrested for what you did, by somebody who walks round walls and cars, and the town's own characters are solid. */
+const POLICE=occupied.find(b=>b.n==='Police Station'),haddon=()=>{const m=(crewFor(POLICE)||[]).find(m=>m.cop);return m||{sp:SGTSP};};
+/* ---------- what it is about: the worst thing you did since the last time they were calm ---------- */
+const CRIME={gun:6,run:5,cop:4,steal:3,fight:2,drive:1,noise:0},CRX=[['gun',/shot|gunfire/],['run',/run someone down/],['steal',/driver is ringing/],['fight',/punch-up/],['drive',/driving|weaving|somebody.s car/],['noise',/knocking/]];
+const blame=k=>{if(k in CRIME&&(!(G.crime in CRIME)||CRIME[k]>=CRIME[G.crime]))G.crime=k;};
+{const h0=heat;heat=function(n,why){if(why){const q=CRX.find(c=>c[1].test(why));if(q)blame(q[0]);}h0(n,why);};}
+const CHARGE={gun:f=>[`Firing a gun in the main street. Sergeant Haddon reads the charge twice, because she can\u2019t believe it. The fine is $${f}.`,`\u201CSomebody could have been killed.\u201D Sergeant Haddon doesn\u2019t raise her voice, which is worse. It costs you $${f}.`],
+ run:f=>[`You hit a person with a car. Sergeant Haddon makes you write down their name. The fine is $${f}.`,`Sergeant Haddon puts a photo of the scene on the table and says nothing for a long time. The fine is $${f}.`],
+ cop:f=>[`Assaulting a police officer. Sergeant Haddon does the paperwork with a bag of frozen peas on her jaw. It costs you $${f}.`,`\u201CYou punched a sergeant. In uniform.\u201D She sounds more tired than angry. The fine is $${f}.`],
+ steal:f=>[`\u201CThat wasn\u2019t yours, was it?\u201D Sergeant Haddon keeps the keys and takes $${f}.`,`Car theft. Sergeant Haddon rings the owner while you sit there and listen. The fine is $${f}.`],
+ fight:f=>[`Fighting in public. Sergeant Haddon asks who started it, and she already knows. The fine is $${f}.`,`\u201CUse your words,\u201D says Sergeant Haddon, writing down yours. It costs you $${f}.`],
+ drive:f=>[`Sergeant Haddon gives you $${f} worth of fine and a long lecture about seat belts.`,`Dangerous driving. Sergeant Haddon draws you a diagram of a road. The fine is $${f}.`],
+ noise:f=>[`Disturbing the peace. Sergeant Haddon whispers the whole interview to make a point. The fine is $${f}.`],
+ other:f=>[`Sergeant Haddon writes it all down in very small handwriting. The fine is $${f}. You are out in time for tea.`]};
+const PARTING={gun:['No more guns. I mean it.','I\u2019m keeping the lot. Go home.'],run:['Slow. Down.','Go and say sorry to them.'],cop:['Next time you want my attention, ring the bell.','That\u2019s one free one. There isn\u2019t a second.','Mind the step. I had to mind yours.'],steal:['Try walking next time.','There\u2019s a taxi rank at the station. Use it.'],fight:['Keep your hands in your pockets.','Walk away. It\u2019s free.'],drive:['The brake is the big one.','Try walking next time.'],noise:['Shh.'],other:['Off you go. Mind the step.','See you Thursday, probably.','And tuck your shirt in.']};
+const arrestLine=f=>pick((CHARGE[G.crime]||CHARGE.other)(f));
+/* ---------- seeing and walking in a straight line ---------- */
+const openAir=(x,y)=>inMap(x,y)&&!occ[idx(x,y)]&&!wet(groundAt(x,y))&&(!solid[idx(x,y)]||solid[idx(x,y)]===2),clearLine=(ax,ay,bx,by)=>{const d=hyp(bx-ax,by-ay),n=Math.ceil(d/.3)||1,a=!!roomAt(ax,ay);for(let i=0;i<=n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n;if(!!roomAt(x,y)!==a||!a&&!openAir(x,y)||a&&!free(x,y,.15))return 0;}return 1;};
+/* the police car keeps out of buildings */
+{const c0=carSolid;carSolid=(c,x,y,a,cop2)=>{const h=c0(c,x,y,a,cop2);if(h||!cop2)return h;const s=Math.sin(a),k=Math.cos(a);for(const[l,w]of[[2.1,.8],[2.1,-.8],[-2.1,.8],[-2.1,-.8],[0,.8],[0,-.8]]){const X=x+s*l+k*w,Y=y+k*l-s*w;if(inMap(X,Y)&&(occ[idx(X,Y)]||roomAt(X,Y)))return[X,Y,3];}return null;};}
+/* ---------- the arrest ---------- */
+const offCar=(c,o)=>{if(!c||!onCar(c,o.x,o.y))return;const s=Math.sin(c.a),k=Math.cos(c.a);for(let i=0;i<30&&onCar(c,o.x,o.y);i++){const dx=o.x-c.x,dy=o.y-c.y,w=dx*k-dy*s,l=dx*s+dy*k;if(Math.abs(l)>1.9){const q=Math.sign(l)*.08;o.x+=s*q;o.y+=k*q;}else{const q=(Math.sign(w)||1)*.08;o.x+=k*q;o.y-=s*q;}}};
+const SURR=[.845,-.06,.05,0,0,0,.05,.05,.05,-2.75,-.55,.35,-2.75,-.55,.35];
+/* a free spot to stand near a car when neither door side has room */
+function besideCar(c,x,y,not){let b=null,bd=1e9;for(const q of[1,-1])for(const[o,z]of[[1.5,.2],[1.75,-.5],[1.6,1.4],[1.6,-1.6],[.4,3],[.4,-3.1],[1.6,2.9],[1.6,-3]]){const p=byCar(c,q,o,z);if(!free(...p)||roomAt(...p)||not&&hyp(p[0]-not[0],p[1]-not[1])<.8)continue;const d=hyp(p[0]-x,p[1]-y);if(d<bd){bd=d;b=p;}}return b||near(x,y,0,null,0)||[x,y];}
+{const b1=busted;busted=function(){
+  if(G.quick)return b1();if(G.cine&&/ko|bust|free/.test(G.cine.k))return;const inn=roomAt(S.x,S.y);let over=cop&&cop.foot||null;const afoot=!!over;
+  // through a wall or a window is no way to arrest anybody
+  if(!inn&&cop&&!afoot&&!clearLine(cop.x+(S.x-cop.x)*.55,cop.y+(S.y-cop.y)*.55,S.x,S.y)&&!G.car){let bld=0;for(let q=0;q<=1;q+=.06){const X=S.x+(cop.x-S.x)*q,Y=S.y+(cop.y-S.y)*q;if(inMap(X,Y)&&occ[idx(X,Y)])bld=1;}
+   // only a fence in the way: give it a moment, then she comes over it
+   cop.wall=(cop.wall||0)+1;if(!bld&&cop.wall>2)for(let r=2.2;r>.8&&!over;r-=.2){const l=hyp(cop.x-S.x,cop.y-S.y)||1,q=[S.x+(cop.x-S.x)/l*r,S.y+(cop.y-S.y)/l*r];if(free(...q)&&clearLine(...q,S.x,S.y))over=q;}
+   if(!bld&&cop.wall>2)for(let r=1.6;r>.9&&!over;r-=.3)for(let k=0;k<12&&!over;k++){const q=[S.x+Math.sin(k*TAU/12)*r,S.y+Math.cos(k*TAU/12)*r];if(free(...q)&&!roomAt(...q)&&clearLine(...q,S.x,S.y))over=q;}if(!over){cop.near=0;return;}}
+  if(inn&&inn!==POLICE){if(cop)cop.near=0;return;}
+  if(G.cine||!inn&&!cop)return b1();G.cuff=0;G.guardT=0;G.gest=null;
+  const lv=Math.max(G.heat,.3),car=G.car,P=cop&&!inn?{...cop,v:0,cop:1,empty:1}:null;
+  if(car){if(car.taxi){G.car=null;taxiFree(car);}else{const sd=[-1,1].find(q=>stepClear(car,q));G.car=null;car.v=0;car.use='drive';car.name=car.name||'Car';parked.push(add(car));carCells(car,2);const p=sd?byCar(car,sd,1.75,-.5):besideCar(car,S.x,S.y);S.x=p[0];S.y=p[1];}}
+  $('heat').hidden=true;$('toast').className='';const me={x:S.x,y:S.y,a:G.a,ph:0,v:0};let b,way=[],m=null;
+  if(inn){m=haddon();b={x:m.x??S.x+1,y:m.y??S.y,a:m.a||0,sp:m.sp,ph:0,v:0};m.off=1;m.held=12;cop=null;}
+  else{// step out of whichever side of the car has room, and walk round it, never through it
+    let sd=0,bd=1e9;for(const q of[-1,1]){if(!stepClear(P,q))continue;const p=byCar(P,q,1.5,0),d=hyp(p[0]-S.x,p[1]-S.y);if(d<bd){bd=d;sd=q;}}cop=null;const tight=!sd||!!over;if(!sd)sd=(S.x-P.x)*Math.cos(P.a)-(S.y-P.y)*Math.sin(P.a)<0?1:-1;
+    const o=over||(tight?besideCar(P,S.x,S.y):byCar(P,sd,1.45,.2));b={x:o[0],y:o[1],a:P.a,sp:OFFSP,ph:0,v:0};if(onCar(P,me.x,me.y)){const p=tight?besideCar(P,me.x,me.y,[b.x,b.y]):byCar(P,sd,1.7,-.4);me.x=p[0];me.y=p[1];}
+    const w=tight?null:wayRound(P,sd,me.x,me.y),end=byCar(P,sd,1.5,-.95);if(w){let ok=1,px=me.x,py=me.y;w[w.length-1]=end;for(const q of w){if(!clearLine(px,py,...q))ok=0;[px,py]=q;}if(ok)way=w;}
+    // she comes to you the same way
+    b.way=[];const dx=me.x-P.x,dy=me.y-P.y,lx=(dx*Math.cos(P.a)-dy*Math.sin(P.a))*sd;if(lx<1&&w)b.way=w.slice(0,-1).reverse();}
+  G.heat=.2;scene('bust',20,(K,T,dt)=>{K.X=[b];b.P=b.hl=b.hr=null;const st=K.st||0,q=T-(K.t1||0),cufA=w=>{const A=fwd(me,-.2,.07),B=fwd(me,-.2,-.07);return{hl:[A[0],.86,A[1],w],hr:[B[0],.86,B[1],w]};};
+    if(!st){me.a=turnTo(me.a,Math.atan2(b.x-me.x,b.y-me.y),dt*6);if(!K.sp){K.sp=1;speak({x:b.x,y:b.y,sp:b.sp},G.crime==='cop'?pick(['Right. That\u2019s assault. Turn around.','You did *not* just do that. Hands.']):'Hands where I can see them. Thank you.',2);}const d=hyp(me.x-b.x,me.y-b.y);if(b.way&&b.way.length){if(stride(b,...b.way[0],2.7,dt))b.way.shift();}else if(d>.9)stride(b,me.x-(me.x-b.x)/d*.78,me.y-(me.y-b.y)/d*.78,2.3,dt);else b.v=0;offCar(P,b);b.a=turnTo(b.a,Math.atan2(me.x-b.x,me.y-b.y),dt*9);if((d<.96||T>6)&&T>1){K.st=1;K.t1=T;}return{...me,h:0,P:mixP(POSE.stand,SURR,sg(T,0,.4))};}
+    if(st===1){me.a=turnTo(me.a,Math.atan2(me.x-b.x,me.y-b.y),dt*6);const g=fwd(me,-.22),u=sg(q,.5,.8),w=sg(q,.35,.8);b.v=0;b.a=Math.atan2(me.x-b.x,me.y-b.y);b.hl=[g[0]+Math.cos(me.a)*.08,.9,g[1]-Math.sin(me.a)*.08,u];b.hr=[g[0]-Math.cos(me.a)*.08,.9,g[1]+Math.sin(me.a)*.08,u];for(const t of[1,1.25])if(q>t&&(K.ck||0)<t){K.ck=t;noise(0,.05,.25,3200,5);noise(.05,.03,.2,2400,5);}if(q>1)prop('cuffs',g[0],.87+flr(),g[1],me.a,0,0,1);if(q>1.8){K.st=way.length?2:3;K.t1=T;}return{...me,h:0,v:0,P:mixP(SURR,PZ({1:.08,2:.3}),w),...cufA(w)};}
+    const c=fwd(me,-.2);prop('cuffs',c[0],.87+flr(),c[1],me.a,0,0,1);
+    if(st===2){const n=way[0],there=!n||stride(me,...n,1.6,dt);if(n&&there)way.shift();const g=fwd(me,-.6,.2);b.v=way.length?1.6:0;b.x+=(g[0]-b.x)*Math.min(1,dt*8);b.y+=(g[1]-b.y)*Math.min(1,dt*8);offCar(P,b);b.a=turnTo(b.a,me.a,dt*9);b.ph=(b.ph||0)+b.v*dt*3.05;const h=fwd(me,-.12,.1);b.hr=[h[0],1.15,h[1],1];if(!way.length||q>9){K.st=3;K.t1=T;noise(0,.09,.22,900,2.5);}return{...me,h:0,...cufA(1)};}
+    me.v=b.v=0;b.a=me.a;const h=fwd(me,-.12,.1);b.hr=[h[0],1.15,h[1],1];fade(1);if(q>.3&&!K.sh){K.sh=1;noise(.3,.13,.4,150,1.2);}K.dark=1;if(q>.85)K.t=20;return{...me,h:0,P:mixP(PZ({2:.3}),P&&!afoot?POSE.duck:PZ({2:.45}),sg(q,0,.5)),...cufA(1)};
+  },()=>{if(m)m.off=0;S.x=me.x;S.y=me.y;G.heat=lv;cop=P||{x:me.x,y:me.y};b1();cop=null;letGo();},{c:P});};}
+/* ---------- out the front door of the station, and home ---------- */
+function letGo(){const u=POLICE,line=$('toast').textContent,why=G.crime;G.crime=null;if(!u){fade(0);return;}const a=u.at3(0,-.95);let z=null;for(const q of[[0,-4],[-.8,-3.8],[.8,-3.8],[0,-3],[0,-2.4]]){const p=u.at3(...q);if(!z&&free(...p)&&clearLine(...a,...p))z=p;}z=z||u.at3(0,-2);const m=haddon(),s1=u.at3(1.25,-1.25),me={x:a[0],y:a[1],a:Math.atan2(z[0]-a[0],z[1]-a[1]),ph:0},b={x:s1[0],y:s1[1],a:0,sp:m.sp,v:0};m.off=1;S.x=me.x;S.y=me.y;G.a=me.a;G.cam=me.a+Math.PI+1.3;G.jump=1;setTimeout(()=>fade(0),120);
+  scene('free',4.6,(K,T,dt)=>{K.X=[b];const d=SDOOR.get(u);if(d&&T<2)d.hold=.3;b.a=turnTo(b.a,Math.atan2(me.x-b.x,me.y-b.y),dt*5);b.say=T>.4&&T<3;const w=band(T,2.7,3,4,4.3);b.hr=w>0?[b.x+Math.sin(b.a)*.25-Math.cos(b.a)*(.28+Math.sin(T*9)*.1),1.62,b.y+Math.cos(b.a)*.25+Math.sin(b.a)*(.28+Math.sin(T*9)*.1),w]:null;if(!K.s&&T>.3){K.s=1;toast(line);speak({x:b.x,y:b.y,sp:b.sp},pick(PARTING[why]||PARTING.other),2.6);}stride(me,...z,1.35,dt);return{...me,h:0};},()=>{m.off=0;[S.x,S.y]=free(...z)?z:near(...z,0,null,0);});if(!G.cine){m.off=0;fade(0);}}
+/* ---------- the town's own characters are solid too. They get up again, every time ---------- */
+const FLATTENED=['Forty years on this street and *now* I get run over.','I\u2019m all right! Nobody touch me. I\u2019m all right.','Did you get your licence out of a *cereal box*?','Ow. Ow. Ow. Is my hat all right?','You\u2019ll be hearing from my nephew. He\u2019s nearly a lawyer.','I saw a light. It was your *headlights*.'],NUDGED=['Oi! That\u2019s my *knee*!','There\u2019s a person here, mate!','Back it up. Back it *up*.','Do you mind?'];
+function hitStory(c){const v=Math.abs(c.v);for(const n of NPCS){if(n.hid||n.down>0||Math.abs(n.x-c.x)>4||Math.abs(n.y-c.y)>4||!inCar(c,n.x,n.y,.3))continue;const s=Math.sin(c.a),k=Math.cos(c.a),dx=n.x-c.x,dy=n.y-c.y,ac=dx*k-dy*s,al=dx*s+dy*k,q=Math.sign(ac)||1,sg0=Math.sign(c.v)||1;
+    const shove=d=>{const x=n.x+k*q*d,y=n.y-s*q*d;if(free(x,y)&&!roomAt(x,y)){n.x=x;n.y=y;}};n.path=null;n.away=1;
+    if(n.sp.kid){shove(2.6);n.fx=null;if(v>3)speak(n,pick(['Whoa!','Jump!','Hey!']));continue;}
+    if(v<4){if(al*sg0>1&&Math.abs(ac)<1.05){c.v=0;const o=(2.62-Math.abs(al))*sg0;c.x-=s*Math.max(0,o*sg0)*sg0;c.y-=k*Math.max(0,o*sg0)*sg0;}else shove(1.25-Math.abs(ac));if(!(n.nudge>now)){n.nudge=now+4;speak(n,fresh(NUDGED));}continue;}
+    n.brawl=null;n.down=n.dn0=3.2;n.hz=.05;n.kh=Math.min(5,v*.25);n.kx=(s*sg0*.8+k*q*.35)*v*.55;n.ky=(k*sg0*.8-s*q*.35)*v*.55;n.a=Math.atan2(-n.kx,-n.ky);n.fx={P:mixP(POSE.stand,POSE.flail,.8),shut:1};c.v*=v>10?.7:.5;c.bl=Math.min(1,(c.bl||0)+v*.02);G.shake=Math.max(G.shake,.2+v*.014);noise(0,.16,.32,130,1);noise(.02,.09,.18,900,1);if(v>7)dent(c,'f',.05);bleed(n.x,n.y,.8,s*2,k*2,3);scare(n.x,n.y,18);blame('run');heat(.6,'You\u2019ve run someone down.');}}
+{const h0=hitPeople;hitPeople=function(c){hitStory(c);h0(c);};
+ const s0=stepDrive;stepDrive=function(dt){s0(dt);for(const n of NPCS){if(n.down>0){fallStep(n,dt);if(!(n.down>0)){n.fx=null;n.held=0;speak(n,fresh(FLATTENED));}}else if(n.away&&!n.brawl&&!(G.car&&hyp(G.car.x-n.x,G.car.y-n.y)<9)){n.away=0;const q=where(n,n.at);if(n.at!=='home'&&hyp(q[0]-n.x,q[1]-n.y)>.7)n.path=route(n.x,n.y,q[0],q[1])||null;}}if(G.heat<=0&&!cop&&!G.cine)G.crime=null;};
+ // and you can't walk through them either
+ const f0=freeP;freeP=(x,y)=>{if(!f0(x,y))return false;for(const n of NPCS){if(n.hid||n.down>0)continue;const a=Math.abs(n.x-x),b=Math.abs(n.y-y);if(a<.5&&b<.5&&a*a+b*b<.25&&hyp(n.x-S.x,n.y-S.y)>=hyp(n.x-x,n.y-y)-.001&&hyp(n.x-S.x,n.y-S.y)>.3)return false;}return true;};}
