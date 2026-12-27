@@ -33,6 +33,9 @@ const STN_=BY.station,railX=y=>{const p=RL.p;for(let i=0;i+1<p.length;i++)if(y>=
 for(let y=PLY[0];y<PLY[1];y+=.4)for(let x=PLX(y)+(y<1244?.7:.2);x<EDGE(y);x+=.4){const i=idx(x,y);if(occ[i]||LOTP.post.some(p=>hyp(p[0]-x,p[1]-y)<.8))continue;ground[i]=T.PAVE;setS(x,y,0);}
 const PSIGN=[1220,1234,1282].map(y=>[y>1270?EDGE(y)-2.6:PLX(y)+1.1,y]);for(const q of PSIGN)setS(...q,1);
 const PBENCH=[[1216,.9],[1228,.9],[1239,.9],[1249.2,1.6],[1263.2,2.5]].map(([y,o])=>[PLX(y)+o,y]);for(const[x,y]of PBENCH)for(const e of[-.6,0,.6])setS(x,y+e,1);
+/* the seats, on the platform and out the front: sit or sleep on them like any other bench */
+const SEATS9=[...PBENCH.map(([x,y])=>({bench:1,x,y,a:Math.PI/2+.13,top:.54,fz:.95})),...LOTP.seat.map(s=>{const p=lotAt(...s);return{bench:1,x:p[0],y:p[1],a:Math.atan2(-LOTV[0],-LOTV[1]),top:.505,fz:.95};})];
+{const l0=lifeNear;lifeNear=function(t){l0(t);if(G.car||G.inB||Math.abs(S.x-895)>90||Math.abs(S.y-1250)>90)return;for(const b of SEATS9)t({x:b.x,y:b.y,name:'Bench',R:2.1,life:()=>G.quick?rest():restMenu(b)},2.1,.5);};}
 /* the staff at the ticket window look through it, not at the front door */
 if(STN_)STN_.face=Math.atan2(-STN_.rx,-STN_.ry);
 /* you walk through the door like you would any other: the glass slides, and there is the train */
