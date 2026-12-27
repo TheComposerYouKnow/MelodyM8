@@ -38,7 +38,7 @@ function climbDown(){const c=G.onc;if(!c)return;const[u,z]=inCarXZ(c,S.x,S.y);if
   const jz0=G.jz;if(jz0>0){const up=G.jv;G.jv-=0;const t=topAtXY(S.x,S.y);if(t&&up<=0&&jz0<=t.h+.04+Math.abs(up)*dt&&jz0>=t.h-.4)return landOn(t,Math.abs(up));}
   s0(dt);
   // come down beside a car, not in it
-  if(G.jz<=0&&!free(S.x,S.y)){const t=carsBy(S.x,S.y,3.6).map(c=>({c,q:inCarXZ(c,S.x,S.y)})).find(({c,q})=>Math.abs(q[0])<CARK[c.k].w+.75&&Math.abs(q[1])<3);if(t){const sd=t.q[0]>=0?1:-1,p=outCarXZ(t.c,t.q[0]+sd*dt*3.4,t.q[1]);if(airFree(...p,.2)){S.x=p[0];S.y=p[1];}}}};
+  if(G.jz<=0&&!freeFoot(S.x,S.y)){const t=carsBy(S.x,S.y,3.6).map(c=>({c,q:inCarXZ(c,S.x,S.y)})).find(({c,q})=>Math.abs(q[0])<CARK[c.k].w+.32&&Math.abs(q[1])<3);if(t){const sd=t.q[0]>=0?1:-1,p=outCarXZ(t.c,t.q[0]+sd*dt*3.4,t.q[1]);if(airFree(...p,.2)){S.x=p[0];S.y=p[1];}}}};
  const n0=nearest;nearest=function(){if(G.onc)return Math.abs(G.onc.v||0)>3?null:{name:'E to climb down',x:G.onc.x,y:G.onc.y,use:'cardown'};return n0();};
  const a0=act;act=function(){if(G.onc&&mode==='play'&&!panel&&!G.cine)return climbDown();a0();};
  const g0=getIn;getIn=function(c){G.onc=null;G.jz=0;c.alm=0;g0(c);};

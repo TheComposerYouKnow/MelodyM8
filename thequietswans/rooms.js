@@ -128,7 +128,9 @@ function furnish(b){const h=b.w/2-.55,D=b.D-.55,F1=b.furn=[],k=b.kind;b.stand=[]
     // custody: a counter behind glass, two cells, and the lockers at the back
     put('cdesk',2,8.5,.62,1.25,1.05,'#7d7567');along(4.45,6.2,9);along(4.45,9.1,9.75);along(4.45,11,11.8);across(9.05,4.45,W);across(11.85,3.3,W);put('plint',4.45,10.37,.08,.63,.85,'#eadfca',{air:1});put('pdoor',4.36,7.6,.03,.48,2.15,'#ece2cc',{air:1,no:1});put('pdoor',4.2,11.45,.03,.48,2.15,'#ece2cc',{air:1,no:2});
     for(const f of[7.6,10.45]){put('cbunk',W-.42,f,.36,.98,.45,'#3f6fa0');}put('cloo',5,6.75,.2,.24,.44,'#b4babc');put('cloo',5.15,11.5,.2,.2,.44,'#b4babc');
-    put('plock',4.2,D+.1,2.5,.25,1.85,'#e6dcc0');put('plock',W-.3,12.9,.25,.85,1.85,'#e6dcc0',{side:1});put('sbench',3.6,13.1,.85,.22,.45,'#c69561');
+    put('plock',4.2,D+.1,2.5,.25,1.85,'#e6dcc0');put('plock',W-.3,12.9,.25,.85,1.85,'#e6dcc0',{side:1});put('sbench',3.4,12.32,.8,.22,.45,'#c69561');
+    // the evidence room is made up: a wire cage around the lockers at the back
+    put('ecage',2.55,11.9,.8,.05,2.6,'#8d9296');put('ecage',1.75,12.2,.05,.32,2.6,'#8d9296');put('ecage',1.75,14.25,.05,.6,2.6,'#8d9296');put('edoor',1.75,13.08,.05,.56,2.2,'#8d9296');put('ecrate',5.35,12.5,.5,.38,.85,'#4c5a3a');
     b.stand=[[-2.6,3],[-4.6,4.6],[.1,8.4],[-1.6,7.2]];}
   else{counter('counter',Math.min(D-1.9,3.4),1.6,'#8b6b4c',{r:-h+2.3});for(let f=5;f<D-.8;f+=2.2)for(let r=-h+1.4;r<h-1;r+=2.6)put('desk',r,f,.9,.45,.74,'#c9b48c',{pc:1});put('sofa',h-.6,2.8,.42,.9,.8,'#33476b',{side:1});plant(h-.4,1.2);pics(3);}
   // somewhere clear for customers to be
