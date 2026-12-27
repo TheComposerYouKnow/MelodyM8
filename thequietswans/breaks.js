@@ -65,7 +65,7 @@ function paneShot(c,x,y,h){if(!ONTOP(c)||h<CARK[c.k].door-.02)return;const q=CAR
 const bkey=b=>b.n+'|'+(b.dx|0),brk=b=>S.brk&&S.brk[bkey(b)],TOUGH=['bank','jewel','fuel'],NOGLASS=b=>/Police/.test(b.n)||['church','class','gym','scafe','ward','clinic','rsl','motel','library'].includes(b.kind)||['hospital','college','hall','gallery'].includes(b.id);
 /* 0 whole, 1 and 2 cracked, 3 gone, 4 boarded up the day after */
 const glassOf=b=>{const q=brk(b);if(!q)return 0;const d=S.day-q.d;if(d>0&&q.s>=3)return d<3?4:0;return d>1?0:q.s;},smashedIn=b=>glassOf(b)===3;
-function shopGlass(){for(const b of occupied){if(Math.abs(b.dx-S.x)>4||Math.abs(b.dy-S.y)>4||!isShut(b)||b.wreck)continue;const[r,f]=b.loc(S.x,S.y);if(Math.abs(r)>1.75||f>.1||f<-1.75)continue;if(Math.abs(arc(G.a,Math.atan2(-b.nx,-b.ny),1)-G.a)>1.1)continue;return b;}return null;}
+function shopGlass(){for(const b of occupied){if(Math.abs(b.dx-S.x)>4||Math.abs(b.dy-S.y)>4||!isShut(b)||b.wreck||b.kind==='share')continue;const[r,f]=b.loc(S.x,S.y);if(Math.abs(r)>1.75||f>.1||f<-1.75)continue;if(Math.abs(arc(G.a,Math.atan2(-b.nx,-b.ny),1)-G.a)>1.1)continue;return b;}return null;}
 const RATTLE=['It rattles. That\u2019s all it does.','The door doesn\u2019t mind. Your hand does.','It booms like a drum. Still a door.'];
 function hitShop(b){if(G.pcd>0)return;const st=glassOf(b);audio();G.a=Math.atan2(-b.nx,-b.ny);if(st===3)return false;G.pcd=.72;G.sp=0;G.sip=null;const bot=botOut();G.sideP=-(G.sideP||1);G.gest=bot?{k:'bswing',t:0,T:null,hit:1}:{k:'punch',t:.05,s:G.sideP,hit:1};noise(.05,.12,.09,700,.6);
  G.gq={t:bot?.26:.13,fn(){const p=b.at3(.35*(G.sideP||1),-.05),boom=()=>{noise(0,.2,.4,120,1.4);noise(.01,.06,.16,1500,2);tone1(150,0,.3,.12,'sine',110);G.shake=Math.max(G.shake,.12);};
