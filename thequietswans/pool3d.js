@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import{GB,C,shade}from'./build3d.js';import{Pool}from'./actors.js';
 const M4=THREE.Matrix4,W=C('#ffffff'),cc=new Map(),col=h=>{let c=cc.get(h);if(!c)cc.set(h,c=C(h));return c;},cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;};
-let U={},lens,ped,pedL,gate,grp,m4=new M4(),wm=[],lit=[],q4=new THREE.Quaternion(),up=new THREE.Vector3(0,0,1);
+let U={},lens,ped,pedL,gate,grp,m4=new M4(),wm=[],lit=[],poles=[],q4=new THREE.Quaternion(),up=new THREE.Vector3(0,0,1);
 const FOYL=[];
 const xy=(b,u,v)=>[b.x+u*b.c+v*b.s,b.y-u*b.s+v*b.c];
 /* a flat strip in a pool's own frame */
@@ -83,18 +83,19 @@ export function initPool(scene,waterU,nzT){grp=new THREE.Group();scene.add(grp);
  float sp=pow(max(dot(r,uSunD),0.),300.)*3.5+pow(max(dot(r,uSunD),0.),50.)*.12;vec3 col=mix(body+ca*vec3(.22,.42,.46)*uSunC*.32,sk,clamp(f*1.05,0.,1.))+uSunC*sp;float fo=1.-exp(-uF*uF*d*d);gl_FragColor=vec4(mix(col,uFc,fo),mix(.62+ca*.10,1.,f));}`});
  for(const b of BATHS){const q=new GB(),A=xy(b,-b.w,b.l),B=xy(b,b.w,b.l),D=xy(b,b.w,-b.l),E=xy(b,-b.w,-b.l);q.quad([A[0],PTOP,A[1]],[B[0],PTOP,B[1]],[D[0],PTOP,D[1]],[E[0],PTOP,E[1]],W,0,[0,1,0]);const o=new THREE.Mesh(q.geo(),ws);o.renderOrder=1;grp.add(o);}
  /* ---------- stop lights ---------- */
- const s=new GB(),ln=new GB(),gv=col('#8b9194'),bk=col('#17191b'),pm=new THREE.MeshStandardMaterial({color:'#ece7d9',roughness:.75,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
- for(const q of SIGSITE)for(const A of q.ap){const fx=-A.s,fz=-A.c,a=Math.atan2(fx,fz),rx=Math.cos(a),rz=-Math.sin(a);A.poles.forEach(p=>{s.cyl(p[0],0,p[1],.16,.16,.08,10,gv);s.bar([p[0],0,p[1]],[p[0],3.55,p[1]],.058,gv,9);s.ball(p[0],3.57,p[1],.066,.05,.066,gv,8);
+ const pmat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,side:THREE.DoubleSide}),ln=new GB(),gv=col('#8b9194'),bk=col('#17191b'),pm=new THREE.MeshStandardMaterial({color:'#ece7d9',roughness:.75,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ for(const q of SIGSITE)for(const A of q.ap){const fx=-A.s,fz=-A.c,a=Math.atan2(fx,fz),rx=Math.cos(a),rz=-Math.sin(a);A.poles.forEach(p=>{const s=new GB();s.cyl(p[0],0,p[1],.16,.16,.08,10,gv);s.bar([p[0],0,p[1]],[p[0],3.55,p[1]],.058,gv,9);s.ball(p[0],3.57,p[1],.066,.05,.066,gv,8);
    const cx=p[0]+fx*.16,cz=p[1]+fz*.16;s.box(cx-fx*.02,2.78,cz-fz*.02,.66,1.34,.03,W,a);s.box(cx,2.78,cz,.60,1.28,.035,bk,a);s.box(cx+fx*.08,2.78,cz+fz*.08,.34,1.06,.18,bk,a);for(const h of[2.5,3.1])s.bar([p[0],h,p[1]],[cx,h,cz],.02,gv,5);
-   [3.12,2.78,2.44].forEach((h,i)=>{const o=.18,X=cx+fx*o,Z=cz+fz*o;for(let k=0;k<7;k++){const t0=Math.PI*(k/7)*1.1-.16,t1=Math.PI*((k+1)/7)*1.1-.16,R=.155,P=(t,z)=>[X+rx*Math.cos(t)*R+fx*z,h+Math.sin(t)*R,Z+rz*Math.cos(t)*R+fz*z];s.quad(P(t0,0),P(t1,0),P(t1,.2),P(t0,.2),bk);}lit.push({A,i,x:X+fx*.012,h,y:Z+fz*.012,a});});
-   if(p[2]){const l=A.a-Math.PI/2,sx=Math.sin(l),sz=Math.cos(l);/* facing the people waiting on the other side */s.box(p[0]+sx*.17,2.15,p[1]+sz*.17,.30,.56,.16,bk,l);[2.28,2.02].forEach((h,i)=>lit.push({A,w:i+1,x:p[0]+sx*.262,h,y:p[1]+sz*.262,a:l}));s.box(p[0]+fx*.0+sx*.09,1.06,p[1]+sz*.09,.13,.24,.10,col('#e0b02c'),l);s.ball(p[0]+sx*.15,1.03,p[1]+sz*.15,.035,.035,.02,col('#c9ced1'),8);}});
+   [3.12,2.78,2.44].forEach((h,i)=>{const o=.18,X=cx+fx*o,Z=cz+fz*o;for(let k=0;k<7;k++){const t0=Math.PI*(k/7)*1.1-.16,t1=Math.PI*((k+1)/7)*1.1-.16,R=.155,P=(t,z)=>[X+rx*Math.cos(t)*R+fx*z,h+Math.sin(t)*R,Z+rz*Math.cos(t)*R+fz*z];s.quad(P(t0,0),P(t1,0),P(t1,.2),P(t0,.2),bk);}lit.push({A,p,i,x:X+fx*.012,h,y:Z+fz*.012,a});});
+   if(p[2]){const l=A.a-Math.PI/2,sx=Math.sin(l),sz=Math.cos(l);/* facing the people waiting on the other side */s.box(p[0]+sx*.17,2.15,p[1]+sz*.17,.30,.56,.16,bk,l);[2.28,2.02].forEach((h,i)=>lit.push({A,p,w:i+1,x:p[0]+sx*.262,h,y:p[1]+sz*.262,a:l}));s.box(p[0]+fx*.0+sx*.09,1.06,p[1]+sz*.09,.13,.24,.10,col('#e0b02c'),l);s.ball(p[0]+sx*.15,1.03,p[1]+sz*.15,.035,.035,.02,col('#c9ced1'),8);}const g=s.geo();g.translate(-p[0],0,-p[1]);const o=new THREE.Mesh(g,pmat);o.castShadow=o.receiveShadow=true;o.position.set(p[0],0,p[1]);grp.add(o);p.mesh=o;poles.push(p);});
   // paint
   const L=[Math.cos(A.a),-Math.sin(A.a)],qd=(f0,f1,l0,l1)=>{const P=(f,l)=>[A.x+A.s*f+L[0]*l,.013,A.y+A.c*f+L[1]*l];ln.quad(P(f0,l1),P(f0,l0),P(f1,l0),P(f1,l1),W,0,[0,1,0]);};const[l,r]=A.line,rr=A.w>30?r:-(2*laneOf(A.w)+l);qd(-.16,.16,r,l);if(A.k!=='n'&&A.k!=='k')for(const f of[1.5,4.3])qd(f-.06,f+.06,rr,l);}
- add(s,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,side:THREE.DoubleSide}));{const o=add(ln,pm,0);o.renderOrder=0;}
+ {const o=add(ln,pm,0);o.renderOrder=0;}
  lens=new Pool(scene,new THREE.CircleGeometry(.125,18),new THREE.MeshBasicMaterial({toneMapped:true}),200,0);}
 const ON=[new THREE.Color(5,.28,.16),new THREE.Color(5,2.1,.2),new THREE.Color(.25,4.2,1.7)],OFF=[new THREE.Color(.05,.012,.01),new THREE.Color(.05,.028,.008),new THREE.Color(.008,.04,.022)],PR=new THREE.Color(4.5,.3,.15),PG=new THREE.Color(.25,4,1.4),e=new THREE.Euler();
-let ga=0,fl0=-1;
+let ga=0,fl0=-1;const tA=new THREE.Vector3();
 export function drawPool(now,x,y,night){U.uTm.value=now;U.uL.value=night;grp.visible=true;if(Math.abs(night-fl0)>.02){fl0=night;for(const[m,k]of FOYL)m.emissiveIntensity=.10*k+night*k;}const open=poolGate.o?1:0;ga+=(open-ga)*.09;gate.rotation.y=Math.atan2(-PGATE.uy,PGATE.ux)+ga*1.45;
- lens.reset();for(const l of lit){if(Math.abs(l.x-x)>260||Math.abs(l.y-y)>260)continue;let c;if(l.w){const q=l.A.q,wk=q.m==='w';c=l.w===1?(wk&&(q.t<8||q.t>8&&Math.sin(now*9)<0)?OFF[0]:PR):(wk&&q.t<8?PG:OFF[2]);m4.makeRotationY(l.a).scale(new THREE.Vector3(.8,.8,1)).setPosition(l.x,l.h,l.y);}else{const s=sigOf(l.A);c=(l.i===0&&s==='r')||(l.i===1&&s==='y')||(l.i===2&&s==='g')?ON[l.i]:OFF[l.i];m4.makeRotationY(l.a).setPosition(l.x,l.h,l.y);}lens.put(m4,c);}lens.done();}
+ for(const p of poles){const k=p.fk||0;if(k!==p.mk){p.mk=k;tA.set(Math.cos(p.fa||0),0,-Math.sin(p.fa||0));p.mesh.quaternion.setFromAxisAngle(tA,k*1.5);p.mesh.position.y=k*.1;}}
+ lens.reset();for(const l of lit){if(l.p.fk)continue;if(Math.abs(l.x-x)>260||Math.abs(l.y-y)>260)continue;let c;if(l.w){const q=l.A.q,wk=q.m==='w'&&!l.p.out;if(l.p.out||q.dead)continue;c=l.w===1?(wk&&(q.t<8||q.t>8&&Math.sin(now*9)<0)?OFF[0]:PR):(wk&&q.t<8?PG:OFF[2]);m4.makeRotationY(l.a).scale(new THREE.Vector3(.8,.8,1)).setPosition(l.x,l.h,l.y);}else{const s=l.p.out?'x':sigOf(l.A);c=(l.i===0&&s==='r')||(l.i===1&&s==='y')||(l.i===2&&s==='g')?ON[l.i]:OFF[l.i];m4.makeRotationY(l.a).setPosition(l.x,l.h,l.y);}lens.put(m4,c);}lens.done();}
 /* tell the river where not to be */
 export const riverHoles=()=>({uB:{value:BATHS.map(b=>new THREE.Vector4(b.x,b.y,b.w+.6,b.l+.6))},uBe:{value:BATHS.map(b=>new THREE.Vector2(b.c,b.s))}});
