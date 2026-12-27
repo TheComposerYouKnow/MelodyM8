@@ -34,7 +34,7 @@ const TRANK=[];
 /* something thin, solid and in a line, with room to land behind it */
 const thinAt=(x,y)=>{if(!inMap(x,y)||occ[idx(x,y)])return 0;const v=solid[idx(x,y)];return v===1||v===4||v===5?v:0;};
 let FN=[0,0,9,null];
-function anyFence(){if(FN[0]===S.x&&FN[1]===S.y&&FN[2]===G.a)return FN[3];FN=[S.x,S.y,G.a,null];if(roomAt(S.x,S.y)||G.swim||G.jz)return null;
+function anyFence(){if(FN[0]===S.x&&FN[1]===S.y&&FN[2]===G.a)return FN[3];FN=[S.x,S.y,G.a,null];if(roomAt(S.x,S.y)||G.swim||G.jz||inFoy(S.x,S.y,-1,FOY.D+.4))return null;
  for(const da of[0,.4,-.4,.8,-.8]){const a=G.a+da,s=Math.sin(a),c=Math.cos(a);for(let r=.4;r<1.7;r+=.1){const x=S.x+s*r,y=S.y+c*r,v=thinAt(x,y);if(!v)continue;
    let bt=null,bn=0;for(let k=0;k<12;k++){const t=k*Math.PI/12,ts=Math.sin(t),tc=Math.cos(t);let n=0;for(const z of[-2.4,-1.8,-1.2,-.6,.6,1.2,1.8,2.4])if(v>1?[0,.3,-.3].some(j=>thinAt(x+ts*z+tc*j,y+tc*z-ts*j)===v):thinAt(x+ts*z,y+tc*z))n++;const inc=Math.abs(ts*s+tc*c);if(n-inc>bn){bn=n-inc;bt=[tc,-ts];}}
    if(!bt||bn<(v>1?2.5:4.5))break;let[nx,ny]=bt;if(nx*s+ny*c>0){nx=-nx;ny=-ny;}if(-(nx*s+ny*c)<.45)break;

@@ -112,6 +112,7 @@ export function building(M,f){const k0=(f.n*37)%5*.5;LIT.set(f.lit||(f.units?f.u
   if(o.big&&!flat){/* sheds */}
   // openings, wall by wall
   E.forEach((e,j)=>{if(e.L<2)return;const mid=e.L/2,F=e===front,lit=i=>r(j*13+i)<.55;
+    if(o.nodr&&inFoy(e.a[0]+e.ux*mid+e.nx,e.a[1]+e.uy*mid+e.ny,-1,9))return;
     const U=unitsOn(e);if(o.sk&&schoolWall(M,f,e,j,U,wh))return;
     // a wall hard up against next door has no windows or doors to draw
     if(!U.length&&[.2,.5,.8].every(k=>{const X=e.a[0]+e.ux*e.L*k+e.nx*.8,Y=e.a[1]+e.uy*e.L*k+e.ny*.8,o9=inMap(X,Y)&&occ[idx(X,Y)];return o9&&o9!==f.n+1;}))return;
@@ -134,7 +135,7 @@ export function building(M,f){const k0=(f.n*37)%5*.5;LIT.set(f.lit||(f.units?f.u
     const nearDoor=t=>U.some(u=>!u.shut&&Math.abs(u.t-t)<2.1);
     if(o.shed){if(F&&e.L>3){const w=o.big?Math.min(4.6,e.L*.5):Math.min(2.7,e.L*.7),h=o.big?Math.min(4,H-.6):Math.min(2,H-.2),n=o.big?Math.max(1,Math.min(4,e.L/11|0)):1;for(let i=0;i<n;i++)opening(M,e,(i+.5)*e.L/n,0,w,h,CELL.roller,0);if(o.big&&e.L>10){opening(M,e,1.4,0,1,2.1,CELL.door,0);}}else if(o.big&&e.L>9&&r(j)<.5)for(let t=5;t<e.L-3;t+=8)opening(M,e,t,H*.62,3.4,1,CELL.warehouse,lit(t));return;}
     const fl=o.floors||o.fl||1,sch=!o.home,ww=sch?2.4:1.7,sp=sch?3.6:3.9,n=Math.max(1,Math.floor((e.L-.6)/sp)),w=e.L/n;if(e.L<2.6)return;
-    for(let q=0;q<fl;q++)for(let i=0;i<n;i++){const t=(i+.5)*w,y=.85+q*(H/fl);if(q===0&&nearDoor(t))continue;if(f.yd&&f.yd.gar&&F&&q===0&&Math.abs(t-f.yd.t)<3.1)continue;if(F&&i===(n>>1)&&q===0&&!U.length){opening(M,e,t,0,1.15,2.15,sch?CELL.glassdoor:CELL.door,1);onWall(M,'trim',e,t,.06,.5,1.7,.12,1,C('#b8b0a0'));if(!sch){M.get('prop').ball(e.a[0]+e.ux*(t+.9)+e.nx*.12,1.95,e.a[1]+e.uy*(t+.9)+e.ny*.12,.09,.13,.09,C('#fff0c4'),8);}continue;}
+    for(let q=0;q<fl;q++)for(let i=0;i<n;i++){const t=(i+.5)*w,y=.85+q*(H/fl);if(q===0&&nearDoor(t))continue;if(f.yd&&f.yd.gar&&F&&q===0&&Math.abs(t-f.yd.t)<3.1)continue;if(F&&!o.nodr&&i===(n>>1)&&q===0&&!U.length){opening(M,e,t,0,1.15,2.15,sch?CELL.glassdoor:CELL.door,1);onWall(M,'trim',e,t,.06,.5,1.7,.12,1,C('#b8b0a0'));if(!sch){M.get('prop').ball(e.a[0]+e.ux*(t+.9)+e.nx*.12,1.95,e.a[1]+e.uy*(t+.9)+e.ny*.12,.09,.13,.09,C('#fff0c4'),8);}continue;}
       if(!F&&!sch&&r(i+j*7)<.3)continue;const wide=!sch&&F&&r(i+3)<.6,W=Math.min(wide?2.3:ww,w-.5);if(W<.7)continue;windowAt(M,e,t,y,W,sch?1.4:1.25,sch?CELL.school:wide?1:0,lit(i+q*9),tr);}
     if(o.ver&&F&&e.L>5){const d=1.9,X=t=>[e.a[0]+e.ux*t,e.a[1]+e.uy*t],P=(t,q,y)=>{const a=X(t);return[a[0]+e.nx*q,y,a[1]+e.ny*q];},k=.625,y1=Math.min(H-.12,2.75),y0=y1-.42;M.get('corr').quad(P(e.L+.2,d+.2,y0),P(-.2,d+.2,y0),P(-.2,-.1,y1),P(e.L+.2,-.1,y1),shade(o.rc,-.04),[e.L*k,0,0,0,0,1.3,e.L*k,1.3]);
       const nP=Math.max(2,Math.round(e.L/3)+1);for(let i=0;i<nP;i++){const t=.1+i*(e.L-.2)/(nP-1);if(U.some(u=>!u.shut&&Math.abs(u.t-t)<1))continue;M.get('trim').bar(P(t,d,0),P(t,d,y0),.07,tr,6);}onWall(M,'trim',e,e.L/2,y0-.04,d,e.L+.2,.16,.1,tr);onWall(M,'wood',e,e.L/2,.06,d/2,e.L,.12,d,C('#a98d6c'));

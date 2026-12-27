@@ -83,7 +83,7 @@ COACH.topics=[{q:'Can I have a game?',if:()=>!FT.game,a:()=>G.heat>.3?'Not with 
  {q:'Bet you $5 I kick three out of five.',if:()=>!FT.game&&S.money>=5,a:'You\u2019re on. From where I say, not from where you *like*.',do:()=>{setTimeout(()=>{talking=null;show(null);startShots(5);},900);}},
  {q:'How do I kick it?',a:'Hold F, look where you want it, let go. Longer hold, longer kick. Space to jump for a mark. If one of them\u2019s got it, F puts them on the grass.'},
  {q:'Who are this lot?',a:'Whoever\u2019s got a mouthguard and no plans. There\u2019s a nurse, two chippies and a fella who owes me money.'}];
-const COACHAT=ovAt(-6,-OV.B-3.2),footyHours=()=>{const h=hr();return h>=8.5&&h<20;};
+const COACHAT=ovAt(-6,-OV.B-3.2),footyHours=()=>{if(typeof shUp!=='undefined'&&shUp)return false;const h=hr();return h>=8.5&&h<20;};
 /* ---------- every frame ---------- */
 let kk=null;function stepFooty(dt){const l=ovLoc(S.x,S.y),d=hyp(S.x-OV.x,S.y-OV.y);if(d>210){if(FT.game||FT.shots)quitGame('You walked out on the game. Somebody yells something about your hat.');if(BALL.st==='h'){BALL.st='g';BALL.h=.12;BALL.by=null;[BALL.x,BALL.y]=ovAt(2,1);}FT.me=0;COACH.on=0;return;}
  if(FT.game||FT.shots){if(!inOval(...l,1.5)||G.car||G.inB)quitGame('You walked off. The Reds play one short, which is how they usually play.');else if(G.heat>=.95)quitGame('The game stops. Everybody\u2019s looking at you, and at the police.');}

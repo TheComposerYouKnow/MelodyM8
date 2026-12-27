@@ -1,0 +1,39 @@
+/* The Quiet Swans - a pause button, and waypoints you drop on the map. */
+/* ---------- pause. Everything already waits while a page is open; this one stops the sound as well ---------- */
+{const D=document,e=D.createElement('section');e.id='pause';e.className='pan';e.hidden=true;e.setAttribute('aria-label','Paused');
+ e.innerHTML='<h2>Paused</h2><button id="pzG" class="btn">Keep playing</button><button id="pzH" class="btn alt">Help and settings</button>';D.body.append(e);
+ const st=D.createElement('style');st.textContent='#pause{width:min(360px,90vw);text-align:center}#pause:not([hidden]){display:grid;gap:12px}#pause .btn.alt,#wyb .btn{background:var(--plum);color:var(--paper)}#pause .btn{margin:0;width:100%;font-size:24px;padding:8px 16px;text-align:center}';D.head.append(st);
+ let quiet=0;const hush1=on=>{if(on===quiet)return;quiet=on;if(!AC)return;try{if(on)AC.suspend();else{AC.resume();if(typeof radStop==='function')radStop(.02);}}catch(x){}};
+ const s0=show;show=function(id){const was=panel;s0(id);e.hidden=id!=='pause';if(id==='pause'){$('pzG').focus({preventScroll:true});hush1(1);}else hush1(0);};
+ window.pauseGame=()=>{if(mode!=='play')return;if(panel==='pause')show(null);else if(!panel)show('pause');};
+ $('bH').textContent='Pause';$('bH').onclick=()=>pauseGame();$('pzG').onclick=()=>show(null);$('pzH').onclick=()=>show('help');
+ // Escape lets go of the mouse first. Press it again, with nothing open, and it pauses
+ addEventListener('keydown',k=>{if(mode!=='play'||k.repeat||k.ctrlKey||k.metaKey||k.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(k.target.tagName))return;const p=k.key.toLowerCase()==='p',q=k.key==='Escape';if(!p&&!q)return;
+  if(panel==='pause'||!panel&&!G.dj&&!G.shift&&(p||!D.pointerLockElement)){k.stopImmediatePropagation();k.preventDefault();pauseGame();}},true);}
+/* ---------- waypoints: up to nine, visited in the order you drop them ---------- */
+const WAYMAX=9,wayL=()=>S.way||(S.way=[]),WAYR={legs:[],t:0,say:''},wayKm=l=>{const m=l*1.12;return m<950?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1)+' km';},
+ wayLen=P=>{let l=0;for(let i=1;i<P.length;i++)l+=hyp(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return l;};
+/* along the streets, or straight there if it's close or there is no street */
+function wayLeg(x,y,X,Y){const d=hyp(X-x,Y-y);if(d<45)return[[x,y],[X,Y]];const a=NET.near(x,y),b=NET.near(X,Y),ids=a!==b&&netPath(a,b);if(!ids)return[[x,y],[X,Y]];const P=ids.map(i=>[NET.X[i],NET.Y[i]]),D=(p,q)=>hyp(p[0]-q[0],p[1]-q[1]),s=[x,y],e=[X,Y];
+ // don't send anyone back to the last corner before they can start
+ while(P.length>2&&D(s,P[1])<=D(P[0],P[1])+1)P.shift();while(P.length>2&&D(e,P[P.length-2])<=D(P[P.length-1],P[P.length-2])+1)P.pop();const R=[s,...P,e];return wayLen(R)>d*6&&d<120?[s,e]:R;}
+function wayPlan(){const L=wayL();WAYR.legs=L.map((w,i)=>i?wayLeg(L[i-1].x,L[i-1].y,w.x,w.y):wayLeg(S.x,S.y,w.x,w.y));WAYR.t=0;}
+const wayGo=()=>WAYR.legs[0]?wayLen(WAYR.legs[0]):0;
+function wayAdd(x,y,n){const L=wayL();if(L.length>=WAYMAX){WAYR.say=`That\u2019s ${WAYMAX} waypoints, which is the most you can have.`;return 0;}L.push({x:Math.round(x*10)/10,y:Math.round(y*10)/10,n:n||placeName(x,y)||'Waypoint'});WAYR.say='';wayPlan();save();return 1;}
+function wayDrop(i){wayL().splice(i,1);WAYR.say='';wayPlan();save();}
+/* a tap on the map: take away the waypoint there, or drop one. A dot that is already on the map lends its name */
+function wayTap(x,y){const L=wayL(),r=17/mz;let k=-1,b=r;L.forEach((w,i)=>{const d=hyp(w.x-x,w.y-y);if(d<b){b=d;k=i;}});if(k>=0)wayDrop(k);else{let g=null;b=r;for(const q of goals()){const d=hyp(q[0][0]-x,q[0][1]-y);if(d<b){b=d;g=q;}}g?wayAdd(g[0][0],g[0][1],g[1]):wayAdd(x,y);}wayBar();map(1);}
+function wayBar(){const L=wayL();$('wyb').hidden=!!G.pick;$('wyc').hidden=!L.length;$('wyt').textContent=WAYR.say||(L.length?`${L.length>1?`${L.length} waypoints. Next: `:''}${L[0].n}, ${wayKm(wayGo())}.${L.length>1?'':' Tap it again to remove it.'}`:'Tap the map to drop a waypoint.');}
+function stepWay(dt){const L=wayL();if(!L.length){if(WAYR.legs.length)WAYR.legs=[];return;}if(WAYR.legs.length!==L.length)wayPlan();const w=L[0];
+ if(!G.cine&&hyp(w.x-S.x,w.y-S.y)<(G.car?15:8)){L.shift();wayPlan();tone1(660,0,.16,.09,'triangle');tone1(990,.13,.26,.09,'triangle');toast(L.length?`${w.n}. Next: ${L[0].n}, ${wayKm(wayGo())}.`:`You\u2019re here: ${w.n}.`);save();return;}
+ if((WAYR.t+=dt)<.4)return;WAYR.t=0;const P=WAYR.legs[0],s=[S.x,S.y];let k=0,b=1e9;for(let i=0;i+1<P.length&&i<40;i++){const[a,c]=P[i],[d,e]=P[i+1],q=(d-a)**2+(e-c)**2||1,u=clamp(((s[0]-a)*(d-a)+(s[1]-c)*(e-c))/q,0,1),v=hyp(a+(d-a)*u-s[0],c+(e-c)*u-s[1]);if(v<=b+.01){b=v;k=i;}}
+ if(b>30)WAYR.legs[0]=wayLeg(S.x,S.y,w.x,w.y);else WAYR.legs[0]=[s,...P.slice(k+1)];}
+{const D=document,b=D.createElement('div');b.id='wyb';b.innerHTML='<span id="wyt" role="status"></span><button id="wyc" class="btn alt">Clear waypoints</button>';$('map').append(b);const st=D.createElement('style');st.textContent='#wyb{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-top:8px;min-height:44px}#wyb[hidden]{display:none}#wyb span{flex:1;min-width:170px;font-weight:700}#wyb .btn{margin:0;font-size:20px;padding:2px 16px}#wyb .btn[hidden]{display:none}';D.head.append(st);
+ $('wyc').onclick=()=>{S.way=[];WAYR.say='';wayPlan();save();wayBar();map(1);};
+ let p=null;const v=$('ms');v.addEventListener('pointerdown',e=>{p=e.target.closest('button')||!e.isPrimary||e.button?null:[e.clientX,e.clientY];},true);v.addEventListener('pointerup',e=>{if(p&&!G.pick&&hyp(e.clientX-p[0],e.clientY-p[1])<8){const r=v.getBoundingClientRect(),X=map.x+(e.clientX-r.left-r.width/2)/mz,Y=map.y+(e.clientY-r.top-r.height/2)/mz;if(inMap(X,Y))wayTap(X,Y);}p=null;},true);
+ const path=(q,P)=>{q.beginPath();P.forEach((a,i)=>i?q.lineTo(a[0],a[1]):q.moveTo(a[0],a[1]));q.stroke();},TEAL='#12808a',lines=(q,k,all)=>{q.lineJoin=q.lineCap='round';const L=all?WAYR.legs:WAYR.legs.slice(0,2);for(let i=L.length;i--;){q.globalAlpha=i?.55:1;q.strokeStyle='#fff';q.lineWidth=8/k;path(q,L[i]);q.strokeStyle=TEAL;q.lineWidth=5/k;path(q,L[i]);}q.globalAlpha=1;};
+ const m0=map;map=function(re){if(!re){WAYR.say='';wayPlan();}m0(re);map.x=map.x??S.x;map.y=map.y??S.y;wayBar();if(panel!=='map')return;const L=wayL();if(!L.length)return;const q=$('mc').getContext('2d'),k=mz;q.save();lines(q,k,1);q.textAlign='center';q.textBaseline='middle';L.forEach((w,i)=>{q.fillStyle=TEAL;q.strokeStyle='#fff';q.lineWidth=3/k;q.beginPath();q.arc(w.x,w.y,12/k,0,7);q.fill();q.stroke();q.fillStyle='#fff';q.font=`800 ${17/k}px "Barlow Condensed",sans-serif`;q.fillText(i+1,w.x,w.y+1/k);});q.restore();};map.x=m0.x??S.x;map.y=m0.y??S.y;
+ const n0=mini;mini=function(){n0();const L=wayL();if(!L.length||!WAYR.legs[0])return;const e=$('mini'),q=e.getContext('2d'),n=e.width,k=G.car?.62:1.15,w=L[0];q.save();q.setTransform(1,0,0,1,0,0);q.translate(n/2,n/2);q.rotate(G.cam+Math.PI);q.scale(k,k);q.translate(-S.x,-S.y);lines(q,k*.62,0);q.setTransform(1,0,0,1,0,0);const a=Math.atan2(w.x-S.x,w.y-S.y)-G.cam,d=Math.min(n/2-14,hyp(w.x-S.x,w.y-S.y)*k);q.fillStyle=TEAL;q.strokeStyle='#fff';q.lineWidth=3;q.beginPath();q.arc(n/2-Math.sin(a)*d,n/2-Math.cos(a)*d,9,0,7);q.fill();q.stroke();
+  q.translate(n/2,n/2);q.rotate(-(G.car?G.car.a:G.a)+G.cam);q.fillStyle='#fff';q.strokeStyle='#2d1f2b';q.lineWidth=2;q.beginPath();q.moveTo(0,-9);q.lineTo(6,7);q.lineTo(0,3);q.lineTo(-6,7);q.closePath();q.fill();q.stroke();
+  q.setTransform(1,0,0,1,0,0);const t=wayKm(wayGo());q.font='800 32px "Barlow Condensed","Arial Narrow",sans-serif';q.textAlign='center';q.textBaseline='middle';const W=q.measureText(t).width+26;q.fillStyle=TEAL;q.beginPath();q.roundRect(n/2-W/2,n-62,W,40,8);q.fill();q.fillStyle='#fff';q.fillText(t,n/2,n-41);q.restore();};
+ const u0=update;update=function(dt){u0(dt);stepWay(dt);};const b0=start;start=function(s){WAYR.legs=[];b0(s);wayL();};}

@@ -12,8 +12,11 @@ const KLOOK={rsl:{shop:0,home:0,shed:0,wall:"render",wc:"#a7acb3",roof:"flat",H:
    Two footprints are redrawn as open structures you can walk under, two new ones are added, and each building gets its own look (n is its line in buildings.json). */
 for(const n of[1567,4741,2821])BUILD[n][0]='x';for(const i of[1,3,5,7])BUILD[898][i]+=3;
 const SCN=BUILD.length;for(const p of[[[-525.6,2027.4],[-515.9,2028.3],[-516.9,2039.4],[-526.6,2038.5]],[[-520.1,2040.6],[-514.6,2041.1],[-515.9,2055.4],[-521.4,2054.9]]])BUILD.push(['sch',...p.flatMap(q=>[Math.round((q[0]-GX0)*2),Math.round((q[1]-GY0)*2)])]);
+/* the change rooms at the town pool: the way in is through the middle, so it is two wings with a gap */
+const POOLN=BUILD.length;{const g=p=>p.flatMap(q=>[Math.round((q[0]-GX0)*2),Math.round((q[1]-GY0)*2)]);BUILD[2452]=['set',...g([[901,1011.5],[902.5,1020.5],[899.5,1021],[902.5,1039.5],[892.5,1041.5],[888,1013],[893,1012.5]])];BUILD.push(['set',...g([[891.5,1001],[899.5,1000],[900.5,1005.5],[892,1006.5]])]);}
 const NOBOARD=['Smart FM','Swan Hill Primary School','Swan Hill North Primary School','St Mary\u2019s Primary School','St Mary MacKillop College','Swan Hill Specialist School','The School Caf\u00e9','OneSchool Global','Swan Hill Christian School','College Gym'],SLOOK={};
 {const L=(ns,o)=>{for(const n of ns)SLOOK[n]={shop:0,shed:0,home:0,floors:1,ver:0,tile:0,...o};},BR='#a9654a',TAN='#c3a67e';
+ L([2452,POOLN],{wall:'brick',wc:'#b0583c',rc:'#d9d5c4',roof:'gable',pitch:.16,H:3,fl:1,solar:0,nodr:1,tc:'#efe9da'});
  // Swan Hill College, after the photos taken from Stradbroke Avenue
  L([1475],{wall:'brick',wc:'#a56a52',rc:'#a9b0b2',roof:'gable',pitch:.1,H:3.1,sk:'low'});L([1539],{wall:'brick',wc:'#cbb48f',rc:'#8f979a',roof:'gable',pitch:.12,H:3.6});L([1540],{wall:'brick',wc:BR,rc:'#8a9092',roof:'gable',pitch:.12,H:6.3,sk:'hall'});L([1543],{wall:'render',wc:'#ead9b6',rc:'#b5512f',roof:'hip',tile:1,H:3.6,pitch:.55});L([1541,1542],{wall:'brick',wc:'#b06a4a',rc:'#9aa1a4',roof:'gable',H:3.2});L([6572,6586,6560,6561],{wall:'brick',wc:'#b8836a',rc:'#9aa1a4',roof:'flat',H:4.2});L([1421,1422,1423,1424,1425,1426,1427,1318,1319,1395],{wall:'brick',wc:TAN,rc:'#8f979a',roof:'gable',H:3.1});
  // Swan Hill North: cream boards and yellow window frames, after the school\u2019s own photo

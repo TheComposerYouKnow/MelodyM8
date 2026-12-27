@@ -11,7 +11,7 @@ function jump(){if(mode!=='play'||panel||G.car||fishing||G.jz>0)return;audio();G
 function stepJump(dt){if(G.jz>0){G.jv-=13.5*dt;G.jz+=G.jv*dt;if(G.jz<=0){G.jz=0;G.jv=0;noise(0,.1,.12,160,1);for(let i=0;i<4;i++)chip('dust',S.x+(Math.random()-.5)*.5,S.y+(Math.random()-.5)*.5,.08,(Math.random()-.5)*1.4,(Math.random()-.5)*1.4,.3,.5,'#b8ad98',.45);}}G.over=!G.car&&!free(S.x,S.y)&&freeOver(S.x,S.y)?1:0;}
 /* ---------- carrying ---------- */
 const armed=()=>Object.keys(GUNS).filter(has);
-const SAFE=['class','gym','scafe','church','ward','clinic','rsl','library'],calm=()=>{if(typeof inCem==='function'&&inCem(S.x,S.y))return 1;if(G.inB&&(SAFE.includes(G.inB.kind)||G.inB.id==='hospital'||G.inB.id==='college'))return 1;for(const b of occupied)if((b.kind==='class'||b.id==='college')&&hyp(b.x-S.x,b.y-S.y)<75)return 1;return 0;};
+const SAFE=['class','gym','scafe','church','ward','clinic','rsl','library'],calm=()=>{if(typeof shCalm==='function'&&shCalm())return 1;if(typeof inCem==='function'&&inCem(S.x,S.y))return 1;if(G.inB&&(SAFE.includes(G.inB.kind)||G.inB.id==='hospital'||G.inB.id==='college'))return 1;for(const b of occupied)if((b.kind==='class'||b.id==='college')&&hyp(b.x-S.x,b.y-S.y)<75)return 1;return 0;};
 function giveGun(k,n){S.ammo=S.ammo||{};S.mag=S.mag||{};S.inv[k]=1;S.mag[k]=GUNS[k].mag;S.ammo[k]=(S.ammo[k]||0)+n;sfx('good');gunHud();}
 function holdGun(k,quiet){if(k&&!has(k))return;if(k&&calm()){toast('Not here. It stays in the bag.');return;}if(S.gun===k)k='';S.gun=k||'';G.aim=0;G.trig=0;G.relT=0;if(!quiet)noise(0,.07,.16,k?1700:900,3);gunHud();}
 function cycleGun(){if(mode!=='play'||panel||G.car)return;const L=armed();if(!L.length)return gunLead();const i=L.indexOf(S.gun);holdGun(i<0?L[0]:L[i+1]||'');}

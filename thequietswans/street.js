@@ -47,7 +47,7 @@ function stepStreet(dt){const tip=G.tip=S.tip=Math.max(0,(S.tip||0)-dt*.0042);HE
   if(!G.car&&!panel&&G.jz<=0)for(const c of cansNear())if(!c.got&&hyp(c.x-S.x,c.y-S.y)<.95){c.got=1;S.canD.k[c.k]=1;canC=canC.filter(q=>q!==c);canAt[0]=S.x;canAt[1]=S.y;gotCans(1+(Math.random()*3|0));break;}
   if(G.car&&!G.car.taxi&&tip>.35&&Math.abs(G.car.v)>5){G.rbt=(G.rbt??9)-dt;if(G.rbt<0){G.rbt=22;heat(.6,'Someone has reported a car weaving all over the road.');}}}
 /* a drunk's idea of a straight line */
-const wob=()=>G.tip>.3?(Math.sin(now*1.25)+.6*Math.sin(now*.53+1))*(G.tip-.3)*.62:0;
+const wob=()=>G.dizzy>now?Math.sin(now*3.1)*.9*Math.min(1,(G.dizzy-now)/4):G.tip>.3?(Math.sin(now*1.25)+.6*Math.sin(now*.53+1))*(G.tip-.3)*.62:0;
 {const s0=stepDrive;stepDrive=function(dt){s0(dt);stepStreet(dt);};const d0=driveStep;driveStep=function(dt,fw,st){d0(dt,fw,st+wob()*.75);};}
 {const s0=shopTopics;shopTopics=function(m){const L=s0(m),k=m.home.kind;if(k==='bottle'||k==='pub'||k==='club')L.splice(1,0,buy('A bottle of plonk',6,()=>{S.inv.grog=SIPS;},'That\u2019s the cheap one. It\u2019s cheap for a reason.','That\u2019s six dollars, mate. I can\u2019t do tick.'));return L;};}
 {const b0=bag;bag=function(){b0();const L=Object.keys(ITEMS).filter(has),D=$('items').children;const set=(k,t,fn)=>{const i=L.indexOf(k);if(i<0)return;const b=D[i].querySelector('button');if(!fn)return b.remove();b.textContent=t;b.onclick=()=>{show(null);fn();};};set('grog','Swig',swig);set('hatout','Sit',sitDown);set('cans');};$('bI').onclick=()=>panel==='bag'?show(null):bag();}
