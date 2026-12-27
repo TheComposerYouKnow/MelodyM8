@@ -40,10 +40,10 @@ function stepRaid(c,dt){const o=c.off,b=o.raid,here=G.inB===b,rm=!!roomAt(o.x,o.
  if(!st){const p=b.at3(sd*.75,-2.1);if(copRoute(o,...p,4.6,dt,'d')||hyp(p[0]-o.x,p[1]-o.y)<.5){o.st=1;o.w=PC.some(k=>k!==c&&k.off&&k.off.raid===b&&k.off.st>0)?1.4:2.6;if(!(b.shT>now)){b.shT=now+12;speak({x:o.x,y:o.y,sp:o.sp||OFFSP},fresh(smashedIn(b)?COMEOUT:COMEOUT2),2.8);noise(0,.1,.2,300,1);}}return;}
  if(st===1){o.v=0;o.a=turnTo(o.a,Math.atan2(b.nx?-b.nx:0,-b.ny),dt*5);const inn=PC.filter(k=>k.off&&k.off.raid===b&&k.off.st>1).length;if((o.w-=dt)<0&&inn<(stars()>=5?3:stars()>=3?2:1))o.st=2;return;}
  if(st===2){if(copWalk(o,...b.at3(0,1.15),2.6,dt)){o.st=3;speak({x:o.x,y:o.y,sp:o.sp||OFFSP},fresh(smashedIn(b)?GOTIN:GOTIN2),2.2);}else if(b.loc(o.x,o.y)[1]<-.4)copWalk(o,...b.at3(0,b.loc(o.x,o.y)[1]),1.6,dt);return;}
- o.act='';o.gun=0;if(gunfight()&&D<(PC.some(k=>k!==c&&k.off&&k.off.raid===b&&k.off.st===3&&k.pl<c.pl)?7.5:4.6)&&seeIn(o.x,o.y,S.x,S.y)){o.v=0;o.act='aim';o.gun=1;o.kick=Math.max(0,(o.kick||0)-dt*7);o.a=turnTo(o.a,Math.atan2(S.x-o.x,S.y-o.y),dt*9);return;}
+ o.act='';o.gun=0;if(gunfight()&&!(o.rage>now&&D<7)&&D<(PC.some(k=>k!==c&&k.off&&k.off.raid===b&&k.off.st===3&&k.pl<c.pl)?7.5:4.6)&&seeIn(o.x,o.y,S.x,S.y)){o.v=0;o.act='aim';o.gun=1;o.kick=Math.max(0,(o.kick||0)-dt*7);o.a=turnTo(o.a,Math.atan2(S.x-o.x,S.y-o.y),dt*9);return;}
  for(const k of PC){const e=k.off;if(k!==c&&e&&!e.ped&&e.raid===b){const X=o.x-e.x,Y=o.y-e.y,h=hyp(X,Y);if(h<.8){const u=(.8-h)*Math.min(1,dt*5),x=o.x+(h>.02?X/h:.7)*u,y=o.y+(h>.02?Y/h:.7)*u;if(free(x,y,.2)&&roomAt(x,y)===b){o.x=x;o.y=y;}}}}
  if(D<1.0){o.v=0;o.a=turnTo(o.a,Math.atan2(S.x-o.x,S.y-o.y),dt*9);return;}
- const sp=3.9+Math.min(1,o.t*.02);if(clearLine(o.x,o.y,S.x,S.y))copWalk(o,S.x,S.y,sp,dt);else copRoute(o,S.x,S.y,sp,dt,'s');}
+ const sp=(b===POLICE||o.rage>now?5.6:3.9)+Math.min(1,o.t*.02);if(clearLine(o.x,o.y,S.x,S.y))copWalk(o,S.x,S.y,sp,dt);else copRoute(o,S.x,S.y,sp,dt,'s');}
 /* ---------- once a frame ---------- */
 function stepAlarm(dt){for(const b of occupied){if(b.tape>0&&(b.tape-=dt)<=0){b.tape=0;if(camOn(b)&&glassOf(b)===3){b.kn=1;heat(.95,'Somebody has watched the smashed glass on the shop\u2019s camera.');}}}}
 {const s0=stepDrive;stepDrive=function(dt){s0(dt);stepAlarm(dt);};}
