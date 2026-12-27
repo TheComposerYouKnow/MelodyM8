@@ -25,14 +25,18 @@ header div{flex:1}
 h1{margin:0;font-size:20px;line-height:1.2;font-weight:600}
 header p{margin:0;font-size:13px;color:#ffffffd9}
 #mode{flex:none;min-height:40px;padding:6px 14px;border:1px solid #ffffff59;border-radius:5px;background:#ffffff14;font-size:14px;font-weight:600}#mode:hover{background:#ffffff2b}
+/* the corner X, as on a Windows app: a red box flush in the top right */
+.x{position:absolute;top:0;right:0;width:52px;height:44px;display:grid;place-content:center;padding:0;border:0;background:#c42b1c;color:#fff}.x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}.x:hover{background:#e5402f}.x:active{background:#a32417}dialog .x{border-top-right-radius:7px}
+header{position:relative;padding-right:68px!important}.x:focus-visible{outline-offset:-4px}
 dl{display:flex;gap:28px;margin:0;font-variant-numeric:tabular-nums}
 header dl div{display:flex;flex:none;gap:7px}dt{color:#ffffffd9}dd{margin:0;font-weight:600;min-width:2ch}
-@media(max-width:760px){header{padding:8px 12px;flex-wrap:wrap}header>div{flex:1}#mode{padding:6px 10px}dl{width:100%;gap:18px;font-size:14px}}
+@media(max-width:760px){header{padding:8px 12px;flex-wrap:wrap}header>div{flex:1}#mode{padding:6px 10px}header{padding-right:58px!important;gap:8px}#mode{font-size:13px}dl{width:100%;gap:18px;font-size:14px}}
 </style>
 <header>
   <div><h1>Super Solitaire</h1><p>Idea developed by Geoff Green</p></div>
   <button id="mode" aria-label="Change level or deal"></button>
   <dl><div><dt>Score</dt><dd id="score">0</dd></div><div><dt>Time</dt><dd id="time">0:00</dd></div><div><dt>Moves</dt><dd id="moves">0</dd></div></dl>
+  <button id="bexit" class="x" title="Exit game" aria-label="Exit game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
 </header>
 
 <style>
@@ -95,7 +99,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;st
 <style>
 dialog{width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);box-shadow:0 24px 64px #000a}
 dialog::backdrop{background:#0006}
-dialog form{display:grid;gap:14px;padding:24px;margin:0}
+dialog form:has(.x) h2{padding-right:44px}dialog form{position:relative;display:grid;gap:14px;padding:24px;margin:0}
 dialog h2{margin:0;font-size:24px}dialog h3{margin:0 0 4px;font-size:16px}dialog p,dialog ul{margin:0}dialog ul{padding-left:20px;display:grid;gap:4px}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}legend{font-weight:600;padding:0 0 6px}
 label{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:5px;background:var(--btn);cursor:pointer}
@@ -111,6 +115,15 @@ label:has(:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc
 .lv label{padding:6px 8px;gap:8px}
 @media(max-width:480px){.lv label,.lv label:nth-child(n+4){grid-column:span 3}.lv label:last-child{grid-column:span 6}}
 </style>
+<style>
+#home{position:fixed;inset:0;z-index:9800;display:grid;grid-template-columns:minmax(0,420px);place-content:center;justify-items:center;gap:10px;padding:24px 16px;overflow:auto;text-align:center;background:radial-gradient(ellipse at 50% 30%,var(--felt),var(--felt2) 130%)}
+#home[hidden]{display:none}
+#fan{position:relative;width:min(300px,76vw);aspect-ratio:300/205;margin-bottom:10px}
+#fan svg{position:absolute;left:50%;top:6%;width:38%;margin-left:-19%;border-radius:7px;box-shadow:0 3px 12px #0007;transform-origin:50% 135%}
+#home h2{margin:0;font-size:clamp(34px,7vw,46px);line-height:1.1}#home p{margin:0}#home .row{width:min(400px,100%);margin-top:14px}#home .btn{min-height:50px;font-size:17px;white-space:nowrap}
+#homenote{min-height:1.45em}
+</style>
+<section id="home" hidden aria-labelledby="homeh"><div id="fan" aria-hidden="true"></div><h2 id="homeh">Super Solitaire</h2><p>Idea developed by Geoff Green</p><div class="row"><button class="btn main" id="hplay">Play</button><button class="btn" id="hnew">New game</button></div><p id="homenote"></p></section>
 <dialog id="dlg" aria-labelledby="dlgh"><form method="dialog" id="dform"></form></dialog>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -270,7 +283,7 @@ const Core = (() => {
 const C = Core, $ = id => document.getElementById(id), root = document.documentElement, table = $('table'), KEY = 'super-solitaire-1';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four'];
-let g = null, hist = [], secs = 0, phase = 'deal', warned = false, sayT = 0, held = null, skip = null;   // phase: deal, ask, play, auto, won
+let g = null, hist = [], secs = 0, phase = 'deal', warned = false, sayT = 0, held = null, skip = null, out = false;   // phase: deal, ask, play, auto, won
 const LEVELS = ['Easy', 'Medium', 'Hard', 'Expert', '“Impossible”'];
 let opt = { draw: 3, felt: 'green', level: 1, win: 'cards' }, used = [], st = { played: 0, won: 0, run: 0, bestRun: 0, bestScore: 0, bestTime: 0, by: {} };
 const rnd = () => { try { return crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296; } catch { return Math.random(); } };
@@ -353,8 +366,23 @@ function draw() {
 function say(t, ms = 3200) { $('say').textContent = t; $('say').classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => $('say').classList.remove('on'), ms); }
 const hush = () => $('say').classList.remove('on');
 
+/* ---------- leaving and coming back ---------- */
+$('fan').innerHTML = [0, 1, 2, 3].map(i => face([39, 13, 26, 0][i]).replace('<svg ', `<svg style="transform:rotate(${i * 17 - 25.5}deg)" `)).join('');
+const behind = on => document.querySelectorAll('body>header,body>main,body>nav').forEach(e => e.inert = on);
+function leave() {
+  if (phase === 'deal' || phase === 'auto') return;
+  const going = phase === 'play' && g.moves > 0, over = phase === 'won';
+  out = true; hush(); behind(true); $('home').hidden = false;
+  $('hplay').textContent = going ? 'Continue game' : over ? 'New game' : 'Play';
+  $('hnew').textContent = going ? 'New game' : 'Change level or deal';
+  $('homenote').textContent = going ? 'Your game is saved.' : '';
+  $('hplay').focus({ preventScroll: true }); save();
+}
+function enter() { if (!out) return; out = false; behind(false); $('home').hidden = true; draw(); save(); }
+$('hplay').onclick = () => { if (phase === 'won') newDeal(); else enter(); };
+
 /* ---------- saving ---------- */
-const pack = () => ({ g, hist: hist.slice(-150), secs, phase: held || (phase === 'auto' ? 'play' : phase), opt, st, used });
+const pack = () => ({ g, hist: hist.slice(-150), secs, phase: held || (phase === 'auto' ? 'play' : phase), opt, st, used, out });
 function save() { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch {} }
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
 
@@ -367,6 +395,7 @@ function pick(kind) {
   return parseInt(d, 36);
 }
 function newDeal() {
+  enter();
   // the shuffle decides how many aces show; the level decides which deal with that many
   const shown = C.aces(C.deal(C.shuffle(rnd), 3)), deck = C.shuffle(C.seeded(pick(shown > 1 ? 1 : shown ? 0 : 2)));
   g = C.deal(deck, opt.draw); g.level = opt.level; hist = []; secs = 0; warned = false; phase = 'deal'; $('ask').hidden = true;
@@ -384,7 +413,7 @@ function after() {
   draw(); save();
   if (C.won(g)) return win();
   if (C.easy(g)) { phase = 'auto'; draw(); return setTimeout(finish, 260); }
-  if (!warned && C.stuck(g)) { warned = true; setTimeout(() => phase === 'play' && !$('dlg').open && C.stuck(g) && noMoves(), 500); }
+  if (!warned && C.stuck(g)) { warned = true; setTimeout(() => phase === 'play' && !out && !$('dlg').open && C.stuck(g) && noMoves(), 500); }
 }
 function go(from, to) { const s = JSON.stringify(g); if (!C.move(g, from, to)) return false; hist.push(s); warned = false; hush(); after(); return true; }
 function turn() { if (phase !== 'play') return; const s = JSON.stringify(g); if (C.draw(g)) { hist.push(s); hush(); after(); } }
@@ -466,7 +495,7 @@ function drop(e, cancel) {
 table.addEventListener('pointerup', e => drop(e)); table.addEventListener('pointercancel', e => drop(e, true));
 sStock.onclick = turn;
 addEventListener('keydown', e => {
-  if ($('dlg').open) return;
+  if ($('dlg').open || out) return;
   if (skip) { if (!e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); skip(); } return; }
   const k = e.key.toLowerCase(), card = document.activeElement?.closest?.('.card');
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); undo(); }
@@ -486,9 +515,9 @@ function hint() {
 
 /* ---------- dialogs ---------- */
 let acts = {};
-function dialog(title, body, buttons) {
-  acts = {}; const d = $('dlg');
-  $('dform').innerHTML = `<h2 id="dlgh">${title}</h2>${body}<div class="row">${buttons.map(([t, f, main], i) => { acts['a' + i] = f; return `<button class="btn${main ? ' main' : ''}" value="a${i}"${main ? ' autofocus' : ''}>${t}</button>`; }).join('')}</div>`;
+function dialog(title, body, buttons, exit) {
+  acts = { x: leave }; const d = $('dlg');
+  $('dform').innerHTML = `<h2 id="dlgh">${title}</h2>${body}<div class="row">${buttons.map(([t, f, main], i) => { acts['a' + i] = f; return `<button class="btn${main ? ' main' : ''}" value="a${i}"${main ? ' autofocus' : ''}>${t}</button>`; }).join('')}</div>${exit ? `<button class="x" value="x" title="Exit game" aria-label="Exit game">${$('bexit').innerHTML}</button>` : ''}`;
   d.returnValue = ''; if (!d.open) d.showModal(); d.scrollTop = 0;
 }
 $('dlg').addEventListener('close', () => { const f = acts[$('dlg').returnValue]; acts = {}; f?.(); });
@@ -502,11 +531,11 @@ function askNew() {
   if (phase === 'deal' || phase === 'auto') return;
   const on = phase === 'play', n = C.aces({ tab: C.deal(g.deck, 3).tab });
   dialog('New game', choices() + (on ? `<p>${n > 1 && !g.moves ? `This deal has ${WORDS[n].toLowerCase()} aces showing, so the rules say you have to play it. ` : ''}Starting a new game counts this one as a loss.</p>` : ''),
-    [['New game', () => { if (on) lose(); newDeal(); }, true], ...(on ? [['Keep playing', null], ['Replay this deal', () => { const l = g.level; g = C.deal(g.deck, g.draw); g.level = l; hist = []; secs = 0; warned = false; draw(); save(); }]] : [['Cancel', null]])]);
+    [['New game', () => { if (on) lose(); newDeal(); }, true], ...(on ? [['Keep playing', enter], ['Replay this deal', () => { enter(); const l = g.level; g = C.deal(g.deck, g.draw); g.level = l; hist = []; secs = 0; warned = false; draw(); save(); }]] : [['Cancel', null]])]);
 }
 function noMoves() {
   dialog('No moves left', `<p>There doesn’t seem to be a useful move on the table or in the deck. ${g.level === undefined ? 'You' : 'This deal can be won, so you'} can go back and try another way.</p>`,
-    [['Undo', undo, true], ['Look again', null], ['New game', () => { lose(); newDeal(); }]]);
+    [['Undo', undo, true], ['Look again', null], ['New game', () => { lose(); newDeal(); }]], true);
 }
 function rules() {
   dialog('How to play Super Solitaire', `<p>Move all 52 cards to the four piles at the top right, each suit from ace up to king. In the columns, build down in alternating red and black.</p>
@@ -543,7 +572,7 @@ function win() {
   phase = 'won'; const bonus = secs >= 30 ? Math.floor(700000 / secs) : 0; g.score += bonus;
   st.played++; st.won++; st.run++; tally(1); st.bestRun = Math.max(st.bestRun, st.run); st.bestScore = Math.max(st.bestScore, g.score); st.bestTime = st.bestTime ? Math.min(st.bestTime, secs) : secs;
   draw(); save();
-  const done = () => dialog('You won!', `<p>${g.score.toLocaleString()} points in ${clock(secs)}${bonus ? `, including a time bonus of ${bonus.toLocaleString()}` : ''}.</p>${statBody()}`, [['New game', () => newDeal(), true], ['Close', null]]);
+  const done = () => dialog('You won!', `<p>${g.score.toLocaleString()} points in ${clock(secs)}${bonus ? `, including a time bonus of ${bonus.toLocaleString()}` : ''}.</p>${statBody()}`, [['New game', () => newDeal(), true], ['Close', null]], true);
   if (calm.matches) return done();
   celebrate(done);
 }
@@ -601,14 +630,15 @@ function fireworks(cv) {
 
 /* ---------- start ---------- */
 const nav = f => () => skip ? skip() : f();
-$('bnew').onclick = $('mode').onclick = nav(askNew); $('bopt').onclick = nav(options); $('brul').onclick = nav(rules); $('bsta').onclick = nav(stats); $('bhin').onclick = hint; $('bund').onclick = undo;
-setInterval(() => { if (phase === 'play' && g?.moves && !document.hidden && !$('dlg').open) { secs++; $('time').textContent = clock(secs); if (secs % 10 === 0) save(); } }, 1000);
+$('bnew').onclick = $('mode').onclick = nav(askNew); $('bopt').onclick = nav(options); $('brul').onclick = nav(rules); $('bsta').onclick = nav(stats); $('bexit').onclick = nav(leave); $('hnew').onclick = askNew; $('bhin').onclick = hint; $('bund').onclick = undo;
+setInterval(() => { if (phase === 'play' && !out && g?.moves && !document.hidden && !$('dlg').open) { secs++; $('time').textContent = clock(secs); if (secs % 10 === 0) save(); } }, 1000);
 const sized = new ResizeObserver(() => { measure(); draw(); });
 function start(data) {
   const s = data?.g ? data : load();
   if (s?.opt) opt = { ...opt, ...s.opt }; if (s?.st) st = { ...st, ...s.st }; if (s?.used) used = s.used;
   root.dataset.felt = opt.felt; measure();
   if (s?.g && (s.phase === 'play' || s.phase === 'ask')) { g = s.g; hist = s.hist || []; secs = s.secs || 0; phase = s.phase; if (phase === 'ask') ask(); draw(); } else newDeal();
+  if (s?.out) leave();
   sized.observe(table);
 }
 window.claude?.hot?.snapshot(pack);
