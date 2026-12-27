@@ -37,3 +37,13 @@ const NOBOARD=['Smart FM','Swan Hill Primary School','Swan Hill North Primary Sc
  lay(-372,4670,-372,4800,6,T.PATH);lay(-372,4800,-341,4816,6,T.PATH);lay(-341,4816,-341,4823,5,T.PATH);lay(-433.2,300,-433.2,331,3,T.PATH);lay(-607,1776,-607,1751,3,T.PATH);lay(-489,-55,-464,-46,4,T.PATH);lay(404,1271,402,1256,4,T.PATH);lay(-368,1533,-368,1524,5,T.PATH);lay(-366,1525,-393,1525,5,T.PATH);
  // the footpath the map left out, along the shops south of the bakery
  lay(701.2,1129,709.2,1169,5.2,T.PATH,[3,16]);}
+
+/* ---------- The Federal Hotel, over the bridge ----------
+   The block is OpenStreetMap's; the building was laid out from the hotel's own photos. u runs along the road from the west, v runs back into the block. */
+const FEDP={o:[1060,819],e:[.9925,-.122],at(u,v){return[this.o[0]+this.e[0]*u+this.e[1]*v,this.o[1]+this.e[1]*u-this.e[0]*v];},loc(x,y){const a=x-this.o[0],b=y-this.o[1];return[a*this.e[0]+b*this.e[1],a*this.e[1]-b*this.e[0]];}},FEDN=BUILD.length;
+{const g=p=>p.flatMap(q=>{const[x,y]=FEDP.at(...q);return[Math.round((x-GX0)*2),Math.round((y-GY0)*2)];});BUILD.push(['com',...g([[10.5,0],[31.5,0],[31.5,26],[10.5,26]])],['com',...g([[-1.5,1.5],[7.5,1.5],[7.5,17],[-1.5,17]])]);
+ for(let u=20;u<43;u+=.5)for(let v=-6.5;v<-.5;v+=.5){const[x,y]=FEDP.at(u,v),i=(Math.floor(y)-GY0)*MW+Math.floor(x)-GX0;if([T.PAVE,T.LOT].includes(ground[i]))ground[i]=T.PARK;}
+ const[x,y]=FEDP.at(21,0);PLACES.push([x,y+OY,'The Federal Hotel','fed',[21,25]]);NOBOARD.push('The Federal Hotel');KSIZE.fed=[21,25];KLOOK.fed={shop:0,home:0,shed:0,wall:'render',wc:'#b9a873',rc:'#8b8f8e',roof:'flat',H:4.2,floors:1,ver:0};
+ LOOK4[FEDN+1]={shop:0,home:0,shed:0,wall:'render',wc:'#b0a06a',rc:'#a9b5b2',roof:'gable',pitch:.36,H:4.3,floors:1,ver:0,solar:0,fence:0};}
+/* the golf club at Murray Downs, out where the eastern block has it */
+PLACES.push([4667,1995+OY,'Murray Downs Golf and Country Club','golfc',[27,24]]);NOBOARD.push('Murray Downs Golf and Country Club');KSIZE.golfc=[27,24];KLOOK.golfc={shop:0,home:0,shed:0,wall:'render',wc:'#d9c7a4',rc:'#6b6660',roof:'hip',H:4.6,floors:1,ver:0};

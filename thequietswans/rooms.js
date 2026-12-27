@@ -8,6 +8,12 @@ function furnish(b){const h=b.w/2-.55,D=b.D-.55,F1=b.furn=[],k=b.kind;b.stand=[]
   const side=(t,s,f0,f1,hf,H,c,o={})=>{for(let f=f0+hf;f+hf<=f1;f+=hf*2+.1)put(t,s*(h-.26),f,.26,hf,H,c,{side:s,...o});};
   const set4=(t,r,f,c,n=2)=>{if(!put(t,r,f,.5,.5,.74,c))return;for(const[a,q,y]of[[-.95,0,1],[.95,0,3],[0,-.95,0],[0,.95,2]].slice(0,n))put('chair',r+a,f+q,.24,.24,.46,'#4a3a34',{turn:y,soft:1});};
   const pics=(n,c)=>{for(let i=0;i<n;i++)put('poster',(i%2?1:-1)*(h+.02),2.6+i*1.9,.03,.55,2,c||one(['#d58c33','#2f6f73','#a4453a','#5a4d7a','#3f6b4a']),{air:1,side:i%2?1:-1});};
+  // the gaming room: walled off from the rest, as the law has it, with one doorway. w is the outside wall it leans on, p where its own wall stands, d the middle of the doorway, c the machines
+  const gaming=o=>{loose=1;const s=o.w<o.p?1:-1,W=(r,f,hr,hf)=>put('gpart',r,f,hr,hf,3.3,'#3d2036',{wall:1}),lo=Math.min(o.w,o.p),hi=Math.max(o.w,o.p),a=o.d-.8,z=o.d+.8;
+    if(a-o.f0>.1)W(o.p,(o.f0+a)/2,.1,(a-o.f0)/2);if(o.f1-z>.1)W(o.p,(z+o.f1)/2,.1,(o.f1-z)/2);const cr=(o.w+o.p-s*.1)/2,hw2=(hi-lo)/2-.05;if(o.back)W(cr,o.f1,hw2,.1);if(o.front)W(cr,o.f0,hw2,.1);put('glint',o.p,o.d,.1,.8,3.3,'#3d2036',{air:1});
+    put('rug',(lo+hi)/2,(o.f0+o.f1)/2,(hi-lo)/2,(o.f1-o.f0)/2,.01,'#ffffff',{air:1,m:'scroll',y:.061});b.gm={r:o.p,f:o.d,s,mid:[(lo+hi)/2,(o.f0+o.f1)/2],w:o.w};
+    for(const[r,f,t]of o.c)pkm(r,f,t);loose=0;},
+   pkm=(r,f,t)=>{const l=loose;loose=1;if(put('pokie',r,f,t?.36:.36,.36,2.1,'#1d1f24',{turn:t,pk:1})){const q=t===1?[.86,0]:t===3?[-.86,0]:[0,-.86];put('gstool',r+q[0],f+q[1],.2,.2,.64,'#3a1a4a',{soft:1,turn:t});}loose=l;};
   const plant=(r,f)=>put('plant',r,f,.28,.28,1.3,'#4f7a3c');
   const aisles=(t,H,c,gap=2.7,f0=4.6)=>{const L=(D-2-f0)/2;if(L<1)return;for(let r=-h+1.9;r<=h-1.6;r+=gap)if(Math.abs(r)>.5||f0>4)put(t,r,f0+L,.45,L,H,c,{along:1});};
   if(k==='super'){for(let r=-h+1.6;r<h-5;r+=2.5)if(Math.abs(r)>1.4)put('checkout',r,3.2,.4,1.1,.95,'#6b7275',{along:1});b.spot=[-h+2.7,3.2];aisles('aisle',1.9,'#d9dcdc',2.8,6);wall('fridge',1.2,2.1,'#e9eef0');for(let f=3;f<8;f+=2.2)put('fruitbin',h-1.2,f,.8,.8,.85,'#8b6b4c');put('trolley',h-3.2,1.8,1.1,.35,1,'#9aa2a6');}
@@ -16,7 +22,7 @@ function furnish(b){const h=b.w/2-.55,D=b.D-.55,F1=b.furn=[],k=b.kind;b.stand=[]
   else if(k==='fast'){if(/^McDon/.test(b.n))put('juke',-h+.33,1.28,.33,.5,1.75,'#6b2f22',{side:-1});counter('fastbar',D-2.5,h-1.2,one(['#a4453a','#3f6b4a','#d58c33','#5a4d7a']));put('menu',0,D-.1,Math.min(3.4,h-1),.05,3,'#2b2a2c',{air:1});put('kitchen',-h+1.6,D-.55,1.1,.4,1.05,'#aeb6b8');put('kitchen',h-1.6,D-.55,1.1,.4,1.05,'#aeb6b8');for(const s of[-1,1])for(let f=3.2;f<D-4;f+=2.5)put('booth',s*(h-1.05),f,1,.95,.75,s<0?'#a4453a':'#2f6f73',{side:s});if(h>5)for(let f=4;f<D-4.4;f+=2.8)set4('table',s2(f)*2.3,f,'#e9e0cc',2);put('drinks',h-.5,D-3.6,.4,.5,1.7,'#c9cdd0');}
   else if(k==='cafe'||k==='bakery'){counter('cakebar',D-2.2,Math.min(2.8,h-1.3),k==='bakery'?'#b98a5e':'#5f7271',{sr:-.6});if(k==='bakery'){wall('bread',1.05,2.1,'#a97a4c');put('oven',h-.8,D-1.2,.6,.6,1.9,'#8d9592');}else{put('kitchen',0,D-.35,Math.min(2.2,h-1),.32,1.05,'#8b6b4c');pics(2);}for(const s of[-1,1])for(let f=3;f<D-3.8;f+=2.4)set4('round',s*(h-1.35),f,'#8b5a3c',2);plant(h-.5,1.3);put('board',-h-.02,D-2.5,.03,.9,2,'#24302c',{air:1,side:-1});}
   else if(k==='resto'){counter('counter',D-1.9,1.7,'#6b3f33',{r:-h+2.4});for(let f=3.2;f<D-3;f+=2.7)for(let r=-h+1.6;r<=h-1.4;r+=2.9)if(Math.abs(r)>.9||f>4)set4('dine',r,f,'#f4efe2',4);pics(4);plant(h-.5,D-.6);put('kitchen',h-1.7,D-.4,1.2,.32,1.05,'#8b6b4c');}
-  else if(k==='pub'||k==='club'){counter('bar',D-2.1,Math.min(6,h-2),'#5a3626');put('bottles',0,D-.25,Math.min(5,h-2),.24,2.1,'#4a2c20');for(let r=-Math.min(5,h-2.6);r<=Math.min(5,h-2.6);r+=1.5)put('stool',r,D-3.1,.2,.2,.78,'#a4453a',{soft:1});put('pool',-h+2.6,4.6,1.25,.75,.85,'#2f6b4a');put('fire',h-.3,5,.28,1,1.4,'#8d4a38',{side:1});for(const[r,f]of[[h-2.6,3],[h-2.6,7.5],[-h+2,8.4],[2.8,6],[-2.6,7.6]])if(f<D-4.2)set4('round',r,f,'#6b4632',3);pics(4,'#8a6a3c');b.stand=[[-3.4,D-3.9],[3.6,D-4],[-h+4.7,5.6],[1.6,4.4],[-1.4,D-5.4],[h-4.6,D-4.4]];}
+  else if(k==='pub'||k==='club'){counter('bar',D-2.1,Math.min(6,h-2),'#5a3626');put('bottles',0,D-.25,Math.min(5,h-2),.24,2.1,'#4a2c20');for(let r=-Math.min(5,h-2.6);r<=Math.min(5,h-2.6);r+=1.5)put('stool',r,D-3.1,.2,.2,.78,'#a4453a',{soft:1});const gm=!/Bowls/.test(b.n);put('pool',gm?3.6:-h+2.6,gm?9.2:4.6,1.25,.75,.85,'#2f6b4a');put('fire',h-.3,5,.28,1,1.4,'#8d4a38',{side:1});for(const[r,f]of[[h-2.6,3],[h-2.6,7.5],...(gm?[[2.8,5.6],[-1.5,6.2]]:[[-h+2,8.4],[2.8,6],[-2.6,7.6]])])if(f<D-4.2)set4('round',r,f,'#6b4632',3);pics(4,'#8a6a3c');if(gm){const e=[];for(let i=0;i<6;i++)e.push([-h-.02+.4,1.35+i*1.15,1]);for(let i=0;i<4;i++)e.push([-4.82,1.35+i*1.15,3]);gaming({w:-h-.3,p:-4.35,f0:.2,f1:9.5,d:8.1,back:1,c:e});}b.stand=[[-3.4,D-3.9],[3.6,D-4],gm?[-2.9,4.6]:[-h+4.7,5.6],[1.6,3.8],[-1.4,D-5.4],[h-4.6,D-4.4]];}
   else if(k==='rsl'){ // laid out from photos of the bar, the bistro and the memorabilia walls; the arrangement between them is a best guess
     const four=(t,ct,r,f,c,cols,H=.74)=>{if(!put(t,r,f,.48,.48,H,c))return;[[-.92,0,1],[.92,0,3],[0,-.92,0],[0,.92,2]].forEach(([a,q,y],i)=>put(ct,r+a,f+q,.24,.24,.46,cols[i%cols.length],{turn:y,soft:1}));},
       mem=(face,at,y,w,H,style,o={})=>{const s=face==='l'?-1:1;return face==='l'||face==='r'?put('mem',s*(h+.05),at,.03,w/2,H,'#2b2a2c',{air:1,face,y,style,...o}):put('mem',at,o.at2,w/2,.03,H,'#2b2a2c',{air:1,face,y,style,...o});};
@@ -35,11 +41,31 @@ function furnish(b){const h=b.w/2-.55,D=b.D-.55,F1=b.furn=[],k=b.kind;b.stand=[]
     mem('b',.75,1.5,1.9,1.3,'notice',{at2:19.58});mem('b',.3,2.75,.95,1.05,'honour',{at2:19.58});mem('b',1.25,2.75,.75,.9,'cert',{at2:19.58});
     // bistro
     put('uniform',.9,20.55,.5,.42,2.2,'#c9a24c');put('balus',7.05,19.95,2,.1,1.15,'#cfe4e4');put('seated',4.8,20.5,.16,.16,1.35,'#2b2a2c');
-    for(const f of[22.4,25.4,28.4,31.4])for(const r of[-7.1,-4,-.9,3.6,6.9])if(f<31||r<3)four('dtable','uchair',r,f,'#6b4632',['#8e2f1b','#8e2f1b','#6a625d','#6a625d']);
+    for(const f of[22.4,25.4,28.4,31.4])for(const r of[-7.1,-4,-.9])four('dtable','uchair',r,f,'#6b4632',['#8e2f1b','#8e2f1b','#6a625d','#6a625d']);
     put('counter',5.6,32.6,2.4,.4,1.05,'#a4703f');put('kitchen',4.4,D-.3,1.1,.3,1.05,'#aeb6b8');put('kitchen',6.9,D-.3,1.1,.3,1.05,'#aeb6b8');put('ddoor',-5,D+.02,1,.05,2.2,'#eceae4',{air:1});
     put('dado',0,27.7,h+.06,7.8,.06,'#f7f3ea',{air:1});
     mem('l',23,1.95,.95,.75,'plane');mem('l',26,1.95,.85,1.2,'photo');mem('l',29.4,1.95,.95,.75,'photo');mem('r',23.2,1.95,.9,1.1,'photo');mem('r',26.4,2.3,1.5,.85,'tv');mem('r',29.6,1.95,.95,.75,'cert');mem('b',-1.6,1.95,1,.8,'plane',{at2:D+.06});mem('k',-3.4,1.95,1,.8,'photo',{at2:19.95});mem('k',-6.2,2.2,1.4,.8,'tv',{at2:19.95});
-    b.stand=[[-2.6,15.4],[1.7,15.2],[3.6,6.4],[5.4,14.3],[2,9],[1.5,24],[1.4,30],[-6.6,15.4],[5.6,31.4],[2,5]];}
+    {const e=[];for(let i=0;i<7;i++)e.push([h-.32,22.3+i*1.15,3]);for(let i=0;i<5;i++)e.push([2.72,22.3+i*1.1,1]);gaming({w:h+.3,p:2.25,f0:21.3,f1:30.7,d:28.9,back:1,front:1,c:e});}
+    b.stand=[[-2.6,15.4],[1.7,15.2],[3.6,6.4],[5.4,14.3],[2,9],[1.5,24],[1.4,30],[-6.6,15.4],[5.6,31.6],[2,5]];}
+  else if(k==='golfc'){ // the pro shop on the right as you walk in, the bistro on the left, and the bar at the back looking over the course. The layout is made up
+    const four=(t,ct,r,f,c,cc2)=>{if(!put(t,r,f,.48,.48,.74,c))return;[[-.92,0,1],[.92,0,3],[0,-.92,0],[0,.92,2]].forEach(([a,q,y])=>put(ct,r+a,f+q,.24,.24,.46,cc2,{turn:y,soft:1}));},tv=(s,at,y,w,H,st)=>put('mem',s*(h+.05),at,.03,w/2,H,'#2b2a2c',{air:1,face:s<0?'l':'r',y,style:st});
+    put('rbar',0,18.6,5.4,.42,1.1,'#7a4a2c');put('bbar',0,21.3,5.2,.32,.95,'#5a3a28');b.spot=[1,20];for(let r=-4.6;r<5;r+=1.3)put('stool',r,17.6,.2,.2,.78,'#24416b',{soft:1});
+    for(const f of[4,7.2,10.4,13.6])for(const r of[-10.6,-7.2,-3.8])four('dtable','uchair',r,f,'#6b4a34','#3f5a4c');put('kitchen',-10,D-.3,1.3,.3,1.05,'#aeb6b8');put('cakebar',-9.4,19.6,2,.36,1,'#6b3a24');
+    // the pro shop: racks of shirts and bags, and a counter of its own
+    put('counter',8.6,3.4,1.9,.42,1.05,'#8b6b4c');side('shelf',1,4.6,12.4,.9,1.9,'#d8d4c8');for(const f of[6.4,9,11.6])put('rack',7.6,f,1.3,.42,1.6,'#8a6a4a');put('fdiv',4.2,8.6,.12,3.4,1.15,'#5a4029',{along:1});
+    for(const f of[14.6,17.6])four('round','tub',9.6,f,'#5a3626','#24416b');for(const f of[3.4,6.8,10.2,13.6])for(const y of[1.5,2.25])tv(-1,f,y,.6,.7,'photo');tv(-1,16.6,2.2,1.6,.9,'tv');tv(1,16.2,2.2,1.6,.9,'tv');plant(-1.7,1.2);plant(1.7,1.2);
+    b.stand=[[6.2,5.2],[-2,16.4],[3,16.2],[-5.4,8.8],[1,8],[6.4,13.6],[0,12]];}
+  else if(k==='fed'){ // the sports bar on the left, Puddi's bistro on the right, the kitchen behind it and the machines at the back, after the hotel's photos. How they join up is a guess
+    const four=(t,ct,r,f,c,cc2,H=.74,o={})=>{if(!put(t,r,f,.48,.48,H,c,o))return;[[-.92,0,1],[.92,0,3],[0,-.92,0],[0,.92,2]].forEach(([a,q,y])=>put(ct,r+a,f+q,.24,.24,t==='htable'?.78:.46,cc2,{turn:y,soft:1}));},tv=(s,at,y,w,H,st)=>put('mem',s*(h+.05),at,.03,w/2,H,'#2b2a2c',{air:1,face:s<0?'l':'r',y,style:st});
+    put('rbar',5,12.4,4.3,.42,1.1,'#8a4a2c');put('bbar',5,15,4.2,.32,.95,'#6b3a24');b.spot=[4.6,13.7];for(let r=1.4;r<9;r+=1.35)put('stool',r,11.4,.2,.2,.78,'#2b2624',{soft:1});
+    put('pool',6.6,5.2,1.25,.75,.85,'#2f6b4a');put('cues',h-.02,5.2,.06,.5,1.5,'#6b4632',{air:1});for(const[r,f]of[[2.9,4.4],[3.2,8],[8.2,8.6]])four('htable','tub',r,f,'#5a3626','#1d1f22',1.04);
+    tv(1,2.6,2.2,1.5,.85,'tv');tv(1,8.2,2.2,1.5,.85,'tv');tv(1,10.4,2.2,1.5,.85,'tv');
+    for(const f of[4.2,7.5,10.8,14.1,17.4])for(const r of[-8.2,-5])four('dtable','uchair',r,f,'#5a4030','#c9995a');
+    for(const f of[4.6,8.2,11.8,15.4])put('fdiv',-2.9,f,.12,1.3,1.15,'#6b2f1c',{along:1});for(const f of[5.2,12.6])for(const y of[1.45,2.2])for(const q of[-.4,.4])tv(-1,f+q,y,.55,.66,'photo');tv(-1,9.1,2.2,1.5,.85,'tv');
+    put('cakebar',-6.2,20.6,2.9,.36,1,'#6b2f1c');put('kitchen',-8.2,D-.3,1.1,.3,1.05,'#aeb6b8');put('kitchen',-5.4,D-.3,1.1,.3,1.05,'#aeb6b8');
+    put('npart',6.4,17.6,3.5,.13,3.3,'#3b1f1c',{wall:1});put('npart',1.1,21.4,.13,3.2,3.3,'#3b1f1c',{wall:1});
+    for(const r of[2.8,4.2,5.6,7,8.4])pkm(r,D-.36,0);for(const f of[18.7,19.9,21.1,22.3])pkm(h-.34,f,3);for(const f of[20.2,21.4,22.6])pkm(1.66,f,1);put('glint2',2.05,17.6,.86,.1,3.3,'#3b1f1c',{air:1});b.gm={r:2.05,f:17.6,s:0,mid:[5.4,21],w:h};
+    b.stand=[[1.2,9.6],[-1.2,6],[-1.2,13],[5.4,10.4],[0,19.4],[-3.4,19.2]];}
   else if(k==='night'){ // the club in front, the beer garden behind it. The garden is from photos; how the front is laid out is a guess
     put('dfloor',-2.3,7.3,3,3,.01,'#ffffff',{air:1});put('nbar',4.55,7.2,.4,3.7,1.1,'#1d1e23');put('nback',6.25,7.2,.2,3.5,2.2,'#17181b');b.spot=[5.5,6.6];for(let f=4.2;f<10.6;f+=1.25)put('bstool',3.7,f,.18,.18,.76,'#17181b',{soft:1});
     put('gbrick',-2.3,13.2,3.9,.05,3,'#2f6b45',{air:1});put('ndj',-2.3,11.7,1.5,.4,1.15,'#17181b');for(const r of[-4.9,.35])put('speaker',r,12.3,.42,.38,2.1,'#101114');

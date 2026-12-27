@@ -7,11 +7,11 @@ const POSE={climb:[.80,.25,-.2,0,-1.15,.05,1.25,.1,.06,-1.9,-.4,.1,-1.7,-.6,.1],
   yawn:[.5,-.24,-.25,0,-1.42,-1.35,1.4,1.2,.12,-2.85,-.35,.3,-2.95,-.5,.35],knock:[.845,.05,0,.12,-.05,.1,.08,.1,.03,0,-.2,.08,-1.3,-1.1,.05]};
 const EZ=u=>u<=0?0:u>=1?1:u*u*(3-2*u),sg=(t,a,b)=>EZ((t-a)/(b-a)),mixP=(A,B,u)=>A.map((v,i)=>v+(B[i]-v)*u),L2=(a,b,u)=>a+(b-a)*u,arc=(a,b,u)=>{const d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*u;};
 G.cine=null;G.gest=null;G.quick=0;
-const SEATH=c=>CARK[c.k].seat+(c.hy||0)+(c.sk||0);
+const SEATH=c=>CARK[c.k].seat+(c.hy||0)+(c.sk||0)+gz(c.x,c.y);
 /* a spot beside a car: out is the distance from its middle towards the open side, z is towards the front */
 const byCar=(c,sd,out,z)=>{const s=Math.sin(c.a),k=Math.cos(c.a),ox=(CARK[c.k]||0).ox||0,x=sd*(out+ox*clamp(out/.38,-1,1));return[c.x+k*x+s*z,c.y-s*x+k*z];};
 /* where the door's rear edge is when it has swung this far */
-const handle=(c,sd,ph,r=1.14)=>{const i=r<1?.17:0,q=byCar(c,sd,.85+r*Math.sin(ph)-i*Math.cos(ph),.95-r*Math.cos(ph)-i*Math.sin(ph));return[q[0],.86+(c.hy||0)+((CARK[c.k]||0).hd||0),q[1]];};
+const handle=(c,sd,ph,r=1.14)=>{const i=r<1?.17:0,q=byCar(c,sd,.85+r*Math.sin(ph)-i*Math.cos(ph),.95-r*Math.cos(ph)-i*Math.sin(ph));return[q[0],.86+(c.hy||0)+gz(c.x,c.y)+((CARK[c.k]||0).hd||0),q[1]];};
 /* room to stand there? The car you are using doesn't count as being in the way */
 const openSpot=(c,x,y)=>{for(const[i,j]of[[-.36,-.36],[.36,-.36],[-.36,.36],[.36,.36]]){if(!inMap(x+i,y+j)||wet(groundAt(x+i,y+j)))return 0;const v=solid[idx(x+i,y+j)];if(v&&v!==2)return 0;}return !roomAt(x,y)&&!parked.some(o=>o!==c&&hyp(o.x-x,o.y-y)<3&&onCar(o,x,y));},onCar=(o,x,y)=>{const s=Math.sin(o.a),k=Math.cos(o.a),dx=x-o.x,dy=y-o.y;return CARK[o.k]&&CARK[o.k].truck?inBig(o,x,y,.3):Math.abs(dx*k-dy*s)<1.2&&Math.abs(dx*s+dy*k)<2.6;};
 const stepClear=(c,sd)=>[[1.62,-.55],[1.75,-.75]].every(q=>openSpot(c,...byCar(c,sd,...q)));

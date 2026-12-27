@@ -2,7 +2,7 @@
 const chips=[],loose=[];let cop=null;G.shake=0;G.heat=0;G.hide=0;G.job=null;
 /* bits that fly: t type, x y ground, h height, v velocities, l life */
 function chip(t,x,y,h,vx,vy,vh,l,c,s=1){if(chips.length>340)chips.shift();chips.push({t,x,y,h,vx,vy,vh,l,l0:l,c,s,a:Math.random()*6,b:Math.random()*6,wa:(Math.random()-.5)*14,wb:(Math.random()-.5)*14});}
-let dent=(c,side,k)=>{c.d=c.d||{f:0,b:0,l:0,r:0};c.d[side]=Math.min(1,c.d[side]+k);c.hp=Math.max(0,(c.hp??100)-k*46);};
+let dent=(c,side,k)=>{c.d=c.d||{f:0,b:0,l:0,r:0};c.d[side]=Math.min(1,c.d[side]+k);c.hp=Math.max(0,(c.hp??100)-k*23);};
 /* one hit: x,y where, (nx,ny) pushing away from the thing, v closing speed */
 function smash(c,x,y,nx,ny,v,soft){if(!(v>=2.5)||!Number.isFinite(x+y+nx+ny))return;const s=Math.sin(c.a),k=Math.cos(c.a),fx=x-c.x,fy=y-c.y,al=fx*s+fy*k,ac=fx*k-fy*s,p=Math.min(1,(v-2)/20)*(soft?.55:1);if(Math.abs(al)>1.2)dent(c,al>0?'f':'b',p);if(Math.abs(ac)>.55||Math.abs(al)<1.2)dent(c,ac>0?'l':'r',p*(Math.abs(al)>1.6?.35:.9));
   c.pt=(c.pt||0)+(al>0?1:-1)*p*2.4;c.rt=(c.rt||0)+(ac>0?-1:1)*p*2.2;c.hv=(c.hv||0)+p*3.2;const near2=hyp(x-S.x,y-S.y);if(near2>90)return;

@@ -9,7 +9,7 @@ const sightTo=(ax,ay,bx,by)=>{const d=hyp(bx-ax,by-ay),n=Math.ceil(d/1.6)||1;for
 const seeRange=()=>{const c=G.car,dark=DARKN()&&!(c&&c.lon);return(c?Math.abs(c.v)>6?105:75:G.sp>5?66:52)*(dark?.62:1);};
 const copSees=c=>{if(G.inB)return 0;const o=c.off||c,d=hyp(o.x-S.x,o.y-S.y);return d<seeRange()&&(d<5||sightTo(o.x,o.y,S.x,S.y));};
 /* ---------- arriving ---------- */
-function freshCop(x,y,a){return{x,y,a,v:0,k:'sedan',c:'#f2f3f5',cop:1,hp:1e9,s:0,re:0,lat:0,pl:Math.random()*99|0,arm:190,seen:0,wail:Math.random()*.6};}
+function freshCop(x,y,a){return{x,y,a,v:0,k:'sedan',c:'#f2f3f5',cop:1,hp:1e9,s:0,re:0,lat:0,pl:Math.random()*99|0,arm:380,seen:0,wail:Math.random()*.6};}
 spawnCop=function(){if(!G.last)G.last=[S.x,S.y];const n=PC.filter(c=>!c.block).length;if(n>=ncar(Math.max(1,stars())))return;let b=null;const{X,Y,ok}=NET;for(let k=0;k<500;k++){const i=Math.random()*X.length|0,d=hyp(X[i]-S.x,Y[i]-S.y);if(!ok[i]||d<100||d>270||PC.some(c=>hyp(c.x-X[i],c.y-Y[i])<25)||d<170&&seen(X[i],Y[i])&&sightTo(X[i],Y[i],S.x,S.y))continue;const q=Math.abs(d-150);if(!b||q<b[1])b=[i,q];if(k>120&&b)break;}
  if(!b)return;const i=b[0],p=netPath(i,NET.near(...G.last));if(!p||p.length<2)return;const a=Math.atan2(X[p[1]]-X[i],Y[p[1]]-Y[i]),o=laneT(NET.W[i]);const c=freshCop(X[i]+Math.cos(a)*o,Y[i]-Math.sin(a)*o,a);if(PC.filter(q=>q.k==='moto').length<NBIKE[stars()])Object.assign(c,{k:'moto',c:'#f4f5f6',lon:1});c.v=12;PC.push(c);if(!cop)cop=c;};
 {const h0=heat;heat=function(n,why){const was=stars();h0(n,why);if(n>0&&G.heat>=.95&&(!G.last||!was))G.last=[S.x,S.y];const s=stars();if(s>was)G.starT=now+2.2;
