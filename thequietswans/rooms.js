@@ -16,7 +16,7 @@ function furnish(b){const h=b.w/2-.55,D=b.D-.55,F1=b.furn=[],k=b.kind;b.stand=[]
    pkm=(r,f,t)=>{const l=loose;loose=1;if(put('pokie',r,f,t?.36:.36,.36,2.1,'#1d1f24',{turn:t,pk:1})){const q=t===1?[.86,0]:t===3?[-.86,0]:[0,-.86];put('gstool',r+q[0],f+q[1],.2,.2,.64,'#3a1a4a',{soft:1,turn:t});}loose=l;};
   const plant=(r,f)=>put('plant',r,f,.28,.28,1.3,'#4f7a3c');
   const aisles=(t,H,c,gap=2.7,f0=4.6)=>{const L=(D-2-f0)/2;if(L<1)return;for(let r=-h+1.9;r<=h-1.6;r+=gap)if(Math.abs(r)>.5||f0>4)put(t,r,f0+L,.45,L,H,c,{along:1});};
-  if(k==='share'){loose=1;shareRoom(put);loose=0;}
+  if(k==='share'){loose=1;if(b.hm)homeRoom(put,b);else shareRoom(put);loose=0;}
   else if(k==='super'){for(let r=-h+1.6;r<h-5;r+=2.5)if(Math.abs(r)>1.4)put('checkout',r,3.2,.4,1.1,.95,'#6b7275',{along:1});b.spot=[-h+2.7,3.2];aisles('aisle',1.9,'#d9dcdc',2.8,6);wall('fridge',1.2,2.1,'#e9eef0');for(let f=3;f<8;f+=2.2)put('fruitbin',h-1.2,f,.8,.8,.85,'#8b6b4c');put('trolley',h-3.2,1.8,1.1,.35,1,'#9aa2a6');}
   else if(k==='hardware'||k==='rural'){counter('counter',2.9,1.8,'#a4703f',{r:-h+2.6});aisles('rack',2.7,k==='rural'?'#3f6b4a':'#b9702c',3.1,5.4);wall('paint',1.2,2.2,'#8a8f92');put('mower',h-1.6,3,.5,.75,.95,'#a4453a');put('sacks',h-3.4,3,.75,.6,.8,'#d3c19a');side('tools',1,5.5,D-1.5,.9,2.2,'#7d5636');}
   else if(k==='variety'||k==='grocer'||k==='chemist'){counter(k==='chemist'?'dispense':'counter',k==='chemist'?D-1.9:2.6,k==='chemist'?h-2:1.2,k==='chemist'?'#e9efee':'#8b5a3c',k==='chemist'?{}:{r:-h+2});aisles('aisle',1.55,k==='grocer'?'#b98a5e':'#e4e2da',2.5,k==='chemist'?3.4:4.8);if(k!=='chemist')wall(k==='grocer'?'fridge':'shelf',1.1,2,'#cfd3d2');side('shelf',1,4,D-2.6,.9,1.9,'#d8d4c8');if(k==='grocer')put('sacks',h-1.4,2.8,.7,.6,.8,'#e2d4ae');}

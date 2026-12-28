@@ -16,7 +16,7 @@ const SIMF=BLD.filter(f=>!f.nm&&!f.units&&!f.used&&!f.id&&f.a>60&&f.a<430&&f.p.l
 function simBlock(f,force){if(SIM.B.length>=3)return null;const p=simOut(f.p,.66),xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),w=Math.min(f.x1-f.x0,f.y1-f.y0),b={f,p,x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys),h:(f.o.H||3)+(f.o.roof==='flat'?.9:Math.min(3.4,.24*w+.75)),st:'on',t:0,id:++SIM.n0||(SIM.n0=1),force};SIM.B.push(b);return b;}
 /* it turns into the building it should have been */
 function simFinish(b,slow){if(b.st!=='on')return;b.st='go';b.t=0;b.T=slow?1.7:.55;const d=hyp(b.f.x-S.x,b.f.y-S.y),v=clamp(1-d/90,.05,1)*(slow?1:.5);if(slow)[262,330,392,523,659].forEach((q,i)=>tone1(q,i*.17,.5,.05*v,'triangle',q*1.01));else noise(0,.12,.07*v,1800,2.5);}
-function stepBlocks(dt){const night=simNight();
+function stepGBlk(dt){const night=simNight();
  for(let i=SIM.B.length;i--;){const b=SIM.B[i],d=hyp(b.f.x-S.x,b.f.y-S.y),v=simView(b.f.x,b.f.y);b.t+=dt;if(b.st==='go'){if(b.t>b.T)SIM.B.splice(i,1);continue;}if(b.force)continue;
   if(d>190||!v&&(d>120||!night&&d<30)){SIM.B.splice(i,1);continue;}
   if(!night&&v&&simNear(b.p,S.x,S.y)[2]<(G.car?38:27)){simFinish(b);SIM.dayT=90+Math.random()*150;odd('look',G.car?null:['Was that there before?',1.1]);}}
@@ -107,5 +107,5 @@ function simCoda(){if(S.coda||G.cine||G.car&&G.car.taxi)return 0;const q0=G.quic
 {const c0=$('endb').onclick;$('endb').onclick=()=>{c0();if(!S.coda)SIM.coda=.4;};
  const w0=wakeUp;wakeUp=function(...q){w0(...q);if(S.end&&!S.coda&&!G.job&&!G.shift)SIM.coda=1.2;};}
 /* ---------- once a frame ---------- */
-{const u0=update;update=function(dt){u0(dt);for(let i=SIM.q.length;i--;)if((SIM.q[i][0]-=dt)<=0){const f=SIM.q.splice(i,1)[0][1];f();}if(SIM.coda>0&&!G.cine&&(SIM.coda-=dt)<=0){SIM.coda=0;simCoda();}stepBlocks(dt);stepGrey();stepSeen(dt);stepOdd(dt);if((SIM.mT=(SIM.mT||0)-dt)<0){SIM.mT=.5;stepMuse();}};
+{const u0=update;update=function(dt){u0(dt);for(let i=SIM.q.length;i--;)if((SIM.q[i][0]-=dt)<=0){const f=SIM.q.splice(i,1)[0][1];f();}if(SIM.coda>0&&!G.cine&&(SIM.coda-=dt)<=0){SIM.coda=0;simCoda();}stepGBlk(dt);stepGrey();stepSeen(dt);stepOdd(dt);if((SIM.mT=(SIM.mT||0)-dt)<0){SIM.mT=.5;stepMuse();}};
  const s0=start;start=function(st){SIM.B.length=SIM.seen.length=SIM.q.length=0;SIM.ev=null;SIM.coda=0;SIM.evT=75;SIM.dayT=45;G.fixCam=null;s0(st);S.odd=S.odd||{};S.mus=S.mus||{};simDoor();if(!st){log('You got off at Swan Hill. You don\u2019t know a soul here. You remember getting off the train. You don\u2019t remember getting on.');S.odd.me=S.day;later(2.6,()=>mutter('Swan Hill. ...Never heard of it.'));}else if(!S.odd.me)S.odd.me=S.day;};}
