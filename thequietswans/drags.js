@@ -14,7 +14,7 @@ function runway(o,max=430){const{X,Y,W,R}=NET,e=aheadOf({x:o.x,y:o.y,a:o.a,v:1},
  return{w,oP,oR,L,c:lane(0),p:lane(oP),r:lane(oR)};}
 /* where something is along a line, and how far to its left */
 function alongL(l,x,y){let b=[0,0,1e9,0];for(let i=0;i+1<l.p.length;i++){const[ax,ay]=l.p[i],[cx,cy]=l.p[i+1],L=hyp(cx-ax,cy-ay)||1,ux=(cx-ax)/L,uy=(cy-ay)/L,t=(x-ax)*ux+(y-ay)*uy,k=i===0?Math.min(L,t):i+2===l.p.length?Math.max(0,t):clamp(t,0,L),dx=x-ax-ux*k,dy=y-ay-uy*k,d=hyp(dx,dy);if(d<b[2])b=[l.s[i]+k,dx*uy-dy*ux,d,Math.atan2(ux,uy)];}return b;}
-const headAt=(l,s)=>{const a=onLine(l,s-1.5,{}),b=onLine(l,s+1.5,{});return Math.atan2(b[0]-a[0],b[1]-a[1]);};
+const headAt=(l,s)=>{s=clamp(s,1.5,Math.max(1.5,l.L-1.5));const a=onLine(l,s-1.5,{}),b=onLine(l,s+1.5,{});return Math.atan2(b[0]-a[0],b[1]-a[1]);};
 const rev=(c,big)=>{const d=hyp(c.x-S.x,c.y-S.y);c.pt=(c.pt||0)+(big?.9:.5);c.rt=(c.rt||0)+(Math.random()-.5)*(big?1.2:.7);if(AC&&d<70){const v=.13*(1-d/70);tone1(58,0,.5,v,'sawtooth',big?150:115);tone1(87,.02,.46,v*.5,'square',big?210:160);noise(0,.4,v*.8,190,.7);}chip('smoke',c.x-Math.sin(c.a)*2.4,c.y-Math.cos(c.a)*2.4,.3,-Math.sin(c.a)*1.4,-Math.cos(c.a)*1.4,.5,1.1,'#9a9896');};
 const jobText=t=>{const e=$('job');if(!t){jobText.at=-9;if(!G.job)e.hidden=true;return;}jobText.at=now;if(e.textContent!==t)e.textContent=t;e.hidden=false;e.classList.remove('late');};
 function duelOff(keep){const D=G.duel;if(!D)return;G.duel=null;jobText('');G.duT=70+Math.random()*70;const c=D.c;if(keep||!traffic.includes(c)||G.car===c)return;c.auto='go';sendOff(c);}
@@ -23,7 +23,7 @@ function hoonBolt(c){c.auto='bolt';c.t=0;const i=Math.random()*NET.X.length|0;le
 function startDuel(h,c,st){const w=S.dragW||0,tier=Math.min(2,w/3|0);G.duel={c,h,st,t:0,bet:Math.min(S.money,[10,20,40][tier]),tier,tries:0};}
 const duelCar=()=>{const c=G.car;return c&&!c.taxi&&!CARK[c.k].leg&&!CARK[c.k].board&&!CARK[c.k].truck&&!c.flat&&(c.hp??100)>20?c:null;};
 {const r0=ring;ring=function(){const D=G.duel,c=duelCar();r0();if(!D||!c||D.st!=='side'||G.cine)return;const R=runway(c),at=R&&alongL(R.c,c.x,c.y);if(!R||R.L-at[0]<215){speak(D.c,pick(['Not here. Keep going till it straightens out.','Too many corners. Keep rolling.']),2.6);D.t=0;return;}
-  D.st='set';D.t=0;D.R=R;D.s0=at[0]+9;D.D=Math.min(360,R.L-D.s0-32);D.f=0;D.rdy=0;const p=onLine(R.c,D.s0+3.4,{}),a=headAt(R.c,D.s0);D.a=a;const fl=HOONS[(HOONS.indexOf(D.h)+2)%4];D.flag={x:p[0]+Math.cos(a)*(R.oP+R.oR)/2,y:p[1]-Math.sin(a)*(R.oP+R.oR)/2,a:a+Math.PI,v:0,ph:0,sp:fl.sp,u:0};
+  D.st='set';D.t=0;D.R=R;D.s0=Math.max(3.2,at[0]+9);D.D=Math.min(360,R.L-D.s0-32);D.f=0;D.rdy=0;const p=onLine(R.c,D.s0+3.4,{}),a=headAt(R.c,D.s0);D.a=a;const fl=HOONS[(HOONS.indexOf(D.h)+2)%4];D.flag={x:p[0]+Math.cos(a)*(R.oP+R.oR)/2,y:p[1]-Math.sin(a)*(R.oP+R.oR)/2,a:a+Math.PI,v:0,ph:0,sp:fl.sp,u:0};
   // the strip is clear: anybody driving on it out of sight goes another way
   for(let i=traffic.length;i--;){const o=traffic[i];if(o!==D.c&&!o.auto){const q=alongL(R.c,o.x,o.y);if(Math.abs(q[1])<R.w/2+2&&q[0]>-5&&(!inView(o.x,o.y,40)||hyp(o.x-c.x,o.y-c.y)>110))traffic.splice(i,1);}}
   D.fans=[0,1,2,3].map(i=>{const e=i<2?D.s0+2+i*1.6:D.s0+D.D-2+i*1.5,q=onLine(R.c,e,{}),b=headAt(R.c,e),o=R.w/2+1.6;return{x:q[0]+Math.cos(b)*o,y:q[1]-Math.sin(b)*o,a:b-Math.PI/2,v:0,ph:0,sp:look({kid:false,old:false}),k:i*1.7};});speak(D.c,'You\u2019re *on*. Up to the white line.',2.6);};}
