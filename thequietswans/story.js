@@ -49,7 +49,7 @@ const NIGHT=()=>{const h=S.t/60;return h>=20||h<5.5;};
 
 const NPCS=[
  {id:'ines',n:'Ines Caddow',who:'Stationmaster',look:'Navy vest, flag tucked under one arm.',sp:{fem:1,hs:'bun',slv:1,mid:1,skin:'#c98f68',hair:'#2b2226',top:'#e6dcc3',vest:'#33476b',leg:'#33476b',hat:'#33476b',cap:1},home:[820,1510],sched:[[6,'b:station:front'],[20,'870,1332']],
-  hi:()=>!F('start')?'You came in on the quarter past six? You\u2019re the first person I\u2019ve heard clearly in nine days. Mind the gap, and please keep talking.':nV()>3?'I can hear the rails sing again.':'Any luck, traveller?',
+  hi:()=>!F('start')?(S.name?S.name+', is it? ':'')+'You came in on the twelve twenty-four? You\u2019re the first person I\u2019ve heard clearly in nine days. Mind the gap, and please keep talking.':nV()>3?'I can hear the rails sing again.':'Any luck, traveller?',
   topics:[
    {q:'Why is it so quiet?',if:()=>!F('start'),a:'The swans have stopped. This town was named for them: they made such a racket in 1836 that Major Mitchell couldn\u2019t sleep. Nine nights ago they went silent, and a grey sort of hush crept up from the water. Now even a slammed door just goes *fff*.'},
    {q:'Can I help?',if:()=>!F('start'),a:'Take this hand bell from lost property. It\u2019s the only thing that still rings. If something grey comes at you after dark, ring it. Then find Merv Tranter by the lift bridge, up past the pool. He minded that bridge for thirty years and he knows what kept the swans talking.',do:()=>{S.flags.start=1;give('bell');give('nectarine',2);log('Talk to Merv Tranter at the lift bridge, north-east of the station.');}},

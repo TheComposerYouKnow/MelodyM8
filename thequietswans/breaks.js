@@ -63,22 +63,24 @@ function paneShot(c,x,y,h){if(!ONTOP(c)||h<CARK[c.k].door-.02)return;const q=CAR
 {const s0=smash;smash=function(c,x,y,nx,ny,v,soft){s0(c,x,y,nx,ny,v,soft);if(!ONTOP(c)||v<(soft?13:9.5))return;const[,z]=inCarXZ(c,x,y),k=z>.9?'w':z<-1?'b':0;if(!k||k==='b'&&CARK[c.k].panel)return;const g=c.gl=c.gl||{};g[k]=k==='w'?Math.min(3,(g.w||0)+(v>16?2:1)):v>13?3:Math.max(1,g.b||0);};}
 /* ---------- the glass door of a shop that is shut ---------- */
 const bkey=b=>b.n+'|'+(b.dx|0),brk=b=>S.brk&&S.brk[bkey(b)],TOUGH=['bank','jewel','fuel'],NOGLASS=b=>/Police/.test(b.n)||['church','class','gym','scafe','ward','clinic','rsl','motel','library'].includes(b.kind)||['hospital','college','hall','gallery'].includes(b.id);
-/* 0 whole, 1 and 2 cracked, 3 gone, 4 boarded up the day after */
-const glassOf=b=>{const q=brk(b);if(!q)return 0;const d=S.day-q.d;if(d>0&&q.s>=3)return d<3?4:0;return d>1?0:q.s;},smashedIn=b=>glassOf(b)===3;
+/* when the glazier can get there: nine or one o'clock, and never more than a day away. Until then it's open, and then it's plywood */
+const gNow=()=>S.day*1440+S.t,gPlan=q=>{const T=q.d===S.day?gNow():q.d*1440+1380,D=Math.floor(T/1440),j=(q.d*37+(q.n*10|0))%40;q.bt=T;q.fx=[D*1440+540+j,D*1440+780+j,(D+1)*1440+540+j].find(v=>v>T+60);const m=T%1440;q.bd=Math.min(q.fx-30,m<420?D*1440+420:m<1080?T+120:(D+1)*1440+420);},gOld=q=>q.s>=3&&q.fx&&gNow()>=q.fx+27;
+/* 0 whole, 1 and 2 cracked, 3 gone, 4 boarded up */
+const glassOf=b=>{const q=brk(b);if(!q)return 0;if(q.s>=3){if(!q.fx)gPlan(q);const n=gNow();return n>=q.fx+27?0:n>=q.bd?4:3;}return S.day-q.d>1?0:q.s;},smashedIn=b=>glassOf(b)===3;
 function shopGlass(){for(const b of occupied){if(Math.abs(b.dx-S.x)>4||Math.abs(b.dy-S.y)>4||!isShut(b)||b.wreck||b.kind==='share')continue;const[r,f]=b.loc(S.x,S.y);if(Math.abs(r)>1.75||f>.1||f<-1.75)continue;if(Math.abs(arc(G.a,Math.atan2(-b.nx,-b.ny),1)-G.a)>1.1)continue;return b;}return null;}
 const RATTLE=['It rattles. That\u2019s all it does.','The door doesn\u2019t mind. Your hand does.','It booms like a drum. Still a door.'];
 function hitShop(b){if(G.pcd>0)return;const st=glassOf(b);audio();G.a=Math.atan2(-b.nx,-b.ny);if(st===3)return false;G.pcd=.72;G.sp=0;G.sip=null;const bot=botOut();G.sideP=-(G.sideP||1);G.gest=bot?{k:'bswing',t:0,T:null,hit:1}:{k:'punch',t:.05,s:G.sideP,hit:1};noise(.05,.12,.09,700,.6);
  G.gq={t:bot?.26:.13,fn(){const p=b.at3(.35*(G.sideP||1),-.05),boom=()=>{noise(0,.2,.4,120,1.4);noise(.01,.06,.16,1500,2);tone1(150,0,.3,.12,'sine',110);G.shake=Math.max(G.shake,.12);};
   if(st===4){boom();toast('Plywood. Somebody got here before you. It was you.');return;}
   if(NOGLASS(b)||TOUGH.includes(b.kind)){boom();if(!(G.tghT>now)){G.tghT=now+4;toast(TOUGH.includes(b.kind)?'Security glass. It laughs at you.':/Police/.test(b.n)?'That\u2019s the police station. Even you know better.':'Not this one. You think better of it.');}if(/Police/.test(b.n))heat(.4,'Knocking on the police station window.');return;}
-  S.brk=S.brk||{};const q=S.brk[bkey(b)]&&S.brk[bkey(b)].d===S.day?S.brk[bkey(b)]:S.brk[bkey(b)]={d:S.day,s:0,n:0};q.n=(q.n||0)+(bot?1.6:1);if(!bot){S.nerve=Math.max(6,S.nerve-2);if(gore&&q.n>2)bleed(p[0],p[1],1.3,0,0,2);}
+  S.brk=S.brk||{};const q=S.brk[bkey(b)]&&S.brk[bkey(b)].d===S.day&&!gOld(S.brk[bkey(b)])?S.brk[bkey(b)]:S.brk[bkey(b)]={d:S.day,s:0,n:0};q.n=(q.n||0)+(bot?1.6:1);if(!bot){S.nerve=Math.max(6,S.nerve-2);if(gore&&q.n>2)bleed(p[0],p[1],1.3,0,0,2);}
   if(q.n<1.5){boom();toast(pick(RATTLE));return;}if(q.n<2.6){q.s=1;CRACKS();boom();return;}if(q.n<4.2&&!(bot&&Math.random()<.4)){q.s=2;CRACKS(1.2);boom();return;}
   q.s=3;TINKLE(p[0],p[1],1.5,46);G.shake=Math.max(G.shake,.3);if(bot&&has('grog')&&Math.random()<.5)breakIt(p[0],p[1],1.3,0,0);S.shopwin=(S.shopwin||0)+1;shopBroken(b);save();}};return true;}
 {const p0=punch;punch=function(){if(mode==='play'&&!panel&&!G.car&&!G.cine&&!G.swim&&!fishing&&!S.gun&&!(typeof inCem==='function'&&inCem(S.x,S.y))&&!(G.pcd>0)){const b=G.onc?null:shopGlass(),busy=!G.onc&&(prey(1.8)||fallen(1.5));if(!busy){const t=paneBy(G.onc?1.6:1.3);if(t&&!cabNear())return hitGlass(t);if(b&&glassOf(b)!==3){hitShop(b);return;}}}if(G.onc)return;p0();};
  // a shop with no glass in the door has no lock worth the name
  const s0=shutNear2;s0(b=>smashedIn(b));
  const l0=lifeNear;lifeNear=function(t){l0((e,...r)=>{if(e.name==='Closed'){const b=occupied.find(b=>b.dx===e.x&&b.dy===e.y);if(b){if(smashedIn(b))return;if(!NOGLASS(b)&&!TOUGH.includes(b.kind)&&glassOf(b)<3)return t({...e,name:'Closed \u00B7 F to try the glass'},...r);}}return t(e,...r);});};
- const h0=shopTopics;shopTopics=function(m){const L=h0(m),b=m.home;if(b&&glassOf(b)===4)L.unshift({q:'What happened to your door?',a:pick(['Some galah put the glass in. Didn\u2019t even take anything. Who *does* that?','Glazier can\u2019t come till Thursday. If you hear who did it, tell me first.','Vandals. The police said they\u2019re looking for a man in a hat. That\u2019s half the town.'])});return L;};}
+ const h0=shopTopics;shopTopics=function(m){const L=h0(m),b=m.home;if(b&&glassOf(b)===4)L.unshift({q:'What happened to your door?',a:pick(['Some galah put the glass in. Didn\u2019t even take anything. Who *does* that?','The glazier\u2019s on his way. If you hear who did it, tell me first.','Vandals. The police said they\u2019re looking for a man in a hat. That\u2019s half the town.'])});return L;};}
 /* ---------- every frame ---------- */
 function stepBreaks(dt){const q=G.gq;if(q){if(G.car||G.cine){G.gq=null;}else if((q.t-=dt)<0){G.gq=null;q.fn();}}
  for(const c of traffic)if(c.bolt>0&&(c.bolt-=dt)<=0){c.bolt=0;c.scare=Math.max(c.scare||0,6);noise(0,.5,.2,1300,1.5);}

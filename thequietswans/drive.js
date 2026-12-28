@@ -21,7 +21,7 @@ function springs(c,dt){c.pp=(c.pp||0)+(c.pt||0)*dt;c.pt=((c.pt||0)-c.pp*120*dt)*
 function driveStep(dt,fw,st){const c=G.car,K=CARK[c.k],two=K.two,t=groundAt(c.x,c.y),road=t===T.ROAD||t===T.LINE||t===T.DECK||t===T.PATH||t===T.PAVE||t===T.LOT||t===T.YARD,hp=two?100:c.hp??100,mx=(keys.Shift?37:30)*(K.vm||1)*(road?1:K.off||.5)*(c.gold?1.25:1)*(hp>45?1:.45+hp/82)*(c.flat?Math.max(.2,.5-c.flat*.008):1);
   if(hp<=0){fw=0;c.v*=1-dt*.9;if(!c.dead){c.dead=1;toast('The engine coughs once and gives up. A repair kit or a tyre shop will bring it back.');}}else c.dead=0;
   // the handbrake locks the back wheels: the tail steps out, and the tyres write on the road
-  const hb=c.hb=!!(keys[' ']||G.hbt)&&!K.board&&!(c.hy>.05),v0=Math.abs(c.v),burn=hb&&fw>0&&v0<3.5&&!K.leg&&!K.truck&&c.fuel!==0;
+  const hb=c.hb=!!(keys[' ']||G.hbt)&&!(K.leg&&now-(c.spT??-9)<.2)&&!K.board&&!(c.hy>.05),v0=Math.abs(c.v),burn=hb&&fw>0&&v0<3.5&&!K.leg&&!K.truck&&c.fuel!==0;
   if(burn){c.v+=(.6-c.v)*Math.min(1,dt*3);}else if(fw>0&&!hb)c.v+=(c.v<0?26:10*(K.ac||1)*(1-c.v/mx))*dt*fw;else if(fw<0)c.v+=(c.v>0?-16.5*(K.bk||1):c.v>-8*(two?.25:1)?-8*(two?.3:1):0)*dt*-fw;else c.v*=1-dt*(K.leg?.18:K.board?.12:.55);
   if(hb&&!burn)c.v-=Math.sign(c.v)*Math.min(Math.abs(c.v),(K.truck?5:K.leg?5:5.6)*(road?1:.7)*dt);if(c.v>mx)c.v*=1-dt*1.6;
   const lock=fw<0&&c.v>(two?6:8.5)&&!K.board,brake=lock&&c.v>14;c.braking=fw<0&&c.v>.5||hb;c.steer=(c.steer||0)+(clamp(-st,-1,1)*.52-(c.steer||0))*Math.min(1,dt*(K.truck?4:7));let turn=K.truck?c.v*Math.sin(c.steer)/K.wb*dt/(1+Math.abs(c.v)*.045):c.steer*clamp(c.v/(two?2.2:4),-1,1)*(1/(1+Math.abs(c.v)*(brake?.02:two?.028:.035)))*dt*(two?3.1:2.6);

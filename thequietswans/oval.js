@@ -121,7 +121,7 @@ GEST.footy=1e9;{const g0=gestPose;gestPose=function(){const g=G.gest;if(g.k!=='f
  const t0=start;start=function(s){FT.me=0;FT.ch=null;FT.game=FT.shots=null;FT.play=0;kk=null;BALL.st='g';BALL.h=.12;BALL.by=null;[BALL.x,BALL.y]=ovAt(2,1);t0(s);};}
 /* ---------- down to your undies ---------- */
 /* Never less than the undies. The hat stays on, because it is a hat */
-let bareS2=null;const undies=()=>{if(!bareS2||bareS2.hat!==HERO.hat||bareS2.skin!==HERO.skin)bareS2={...HERO,chest:1,top:HERO.skin,top2:HERO.skin,pat:0,slv:0,leg:'#ece7da',shorts:1,dress:0,coat:0,swag:0,pack:0,bag:0,vest:0,apron:0,shoe:HERO.skin,boot:0,grime:.3};bareS2.drunk=HERO.drunk;bareS2.lids=HERO.lids;return bareS2;},half=()=>({...HERO,coat:0,swag:0,pack:0,bag:0});
+let bareS2=null;const undies=()=>{if(!bareS2||bareS2.hat!==HERO.hat||bareS2.skin!==HERO.skin)bareS2={...HERO,chest:S.fem?0:1,top:S.fem?'#e9e4d6':HERO.skin,top2:S.fem?'#e9e4d6':HERO.skin,pat:0,slv:0,leg:'#ece7da',shorts:1,dress:0,coat:0,swag:0,pack:0,bag:0,vest:0,apron:0,shoe:HERO.skin,boot:0,grime:.3};bareS2.drunk=HERO.drunk;bareS2.lids=HERO.lids;return bareS2;},half=()=>({...HERO,coat:0,swag:0,pack:0,bag:0});
 const byWater=()=>{for(let r=3;r<17;r+=3)for(let a=0;a<6.3;a+=.5){const x=S.x+Math.sin(a)*r,y=S.y+Math.cos(a)*r;if(inMap(x,y)&&wet(groundAt(x,y)))return 1;}return 0;};
 /* what he actually has on. Everything that draws him, sitting, asleep, smoking or driving, starts from this */
 function wornSP(){return S.bare&&!G.bathing?undies():G.bathing?bathers():HERO;}

@@ -23,7 +23,7 @@ const stairAt=u=>{const s=clamp(u,0,.9999)*SLEN[SLEN.length-1];let i=0;while(SLE
 /* where you stand to go up, and where people wait when somebody else is going */
 const FOOT=[871,1004.9-OY],slideGo=()=>ticket()&&POOLOPEN()&&S.pool.slides>0,ASIDE=i=>[873.3+i*.95,1005.9-OY+(i%2)*.35],letBy=()=>!!(G.cine&&G.cine.k==='slide'&&G.cine.t<5.6)||slideGo()&&!G.swim&&!G.cine&&hyp(S.x-FOOT[0],S.y-FOOT[1])<3.4;
 /* boards at the south end of the deep pool; +v is south */
-const BOARD=[{u:-2.6,h:1},{u:1.6,h:3}].map(q=>{const b=BATHS[2],p=bathXY(b,q.u,b.l+3.1),t=bathXY(b,q.u,b.l-1.5);return{...q,x:p[0],y:p[1],tx:t[0],ty:t[1],a:Math.atan2(t[0]-p[0],t[1]-p[1])};});
+const BOARD=[{u:-2.6,h:1},{u:1.6,h:3}].map(q=>{const b=BATHS[2],p=bathXY(b,q.u,b.l+3.1),t=bathXY(b,q.u,b.l-1.5);return{...q,l:q.h>2?.85:.65,x:p[0],y:p[1],tx:t[0],ty:t[1],a:Math.atan2(t[0]-p[0],t[1]-p[1])};});
 const SHADE=[[857.4,1016],[858.6,1031],[860.2,1045.5],[894.5,1100]].map(q=>P2(...q)),STARTB=[0,1,2,3,4,5,6,7].map(i=>bathXY(BATHS[0],-8.75+i*2.5,BATHS[0].l+.75));
 /* lay the ground out: paving, lawn and square-edged water */
 {const x0=851,x1=904,y0=995,y1=1123;clearFor(866,1003.5-OY,7);for(let Y=y0;Y<y1;Y++)for(let x=x0;x<x1;x++){const X=x+.5,y=Y+.5-OY;if(!inYard(X,y)||occ[idx(X,y)])continue;const b=bathOf(X,y,.2),near2=bathOf(X,y,3.4),path=polyDist([foy(-2.4,FOY.G),foy(2.4,FOY.G),[888.6,1011.6],[882,1012.4],[882,1008.4],[889,1007.8]],X,y)<.4||Y<1007||(Y>1052&&Y<1072&&x>879&&x<884)||(Y>1046&&Y<1057&&x>880);ground[idx(X,y)]=b?T.POOL:near2||path?T.PAVE:T.PARK;setS(X,y,0);}
@@ -37,7 +37,7 @@ const SHADE=[[857.4,1016],[858.6,1031],[860.2,1045.5],[894.5,1100]].map(q=>P2(..
  for(let x=871;x<=875.6;x+=.5)for(let y=1001.8;y<=1004;y+=.5)setS(x,y-OY,1);for(const[x,y]of[[870.4,999.4],[872.6,999.4],[870.4,1001.6],[872.6,1001.6]])setS(x,y-OY,1);
  for(let a=0;a<6.28;a+=.785)setS(857.8+Math.sin(a)*3.6,1001.9-OY+Math.cos(a)*3.6,1);for(const q of STARTB)setS(q[0],q[1],1);for(const b of BOARD)for(let k=0;k<=1;k+=.25)setS(L2(b.x,b.tx,k*.45),L2(b.y,b.ty,k*.45),1);for(const q of SHADE)for(const s of[-1.6,1.6])setS(q[0],q[1]+s,1);
  for(const[x,y,s]of[[855.2,1007.6,.95],[856.4,1010,.85],[882.6,1008.5,.9],[866,1070,1],[868,1076.5,.9],[874.8,1118.6,.95],[898,1116,.9]]){const[X,Y]=P2(x,y);tree('palm',X,Y,s);const t=trees[trees.length-1],k=gk(X,Y);(treeGrid.get(k)||treeGrid.set(k,[]).get(k)).push(t);}}
-const op_=()=>POOLOPEN();const POOLOPEN=()=>{const h=hr();return h>=6&&h<20&&!(G.wx&&G.wx.rain>.25);},ticket=()=>S.pool&&S.pool.day===S.day;
+const op_=()=>POOLOPEN();const POOLOPEN=()=>{const h=hr();return h>=6&&h<20&&!(G.wx&&G.wx.rain>.25)&&S.pshut!==S.day;},ticket=()=>S.pool&&S.pool.day===S.day;
 function poolGate(open){if(poolGate.o===open)return;poolGate.o=open;for(let i=-PGATE.w;i<=PGATE.w;i+=.25){setS(PGATE.x+PGATE.ux*i,PGATE.y+PGATE.uy*i,open?0:1);}}poolGate(false);
 // it doesn't shut while anybody is standing in it
 const gateBusy=()=>hyp(S.x-PGATE.x,S.y-PGATE.y)<PGATE.w+.95||crowd.some(m=>hyp(m.x-PGATE.x,m.y-PGATE.y)<PGATE.w+.6);
@@ -47,7 +47,7 @@ DEB.hi=()=>!POOLOPEN()?(hr()<6||hr()>=20?'We\u2019re shut, darl. Six till eight,
 const pay=(n,f,ok)=>()=>{if(S.money<n)return'You\u2019re a bit short. I can\u2019t let you in on charm, sorry.';S.money-=n;sfx('coin');f();hud();save();return ok;};
 DEB.topics=[{q:'One swim, please ($5)',if:()=>POOLOPEN()&&!ticket(),a:pay(5,()=>{S.pool={day:S.day,slides:0};},'There you go. Good all day. Board shorts are in the lost property, and please, wear them.')},{q:'A swim and the slide ($12)',if:()=>POOLOPEN()&&!ticket(),a:pay(12,()=>{S.pool={day:S.day,slides:8};},'Good all day, and eight goes on the slide. The stairs are down the north end. Feet first, on your back.')},{q:'Eight goes on the slide ($7)',if:()=>POOLOPEN()&&ticket()&&(S.pool.slides||0)<8,a:pay(7,()=>{S.pool.slides=(S.pool.slides||0)+8;},'It\u2019s six dollars ninety, but I\u2019ve run out of ten-cent bits. Eight goes. Feet first.')},{q:'Any rules?',a:'No running, no glass, no bombing. Nobody has ever listened to the third one.'},{q:'How deep is it?',a:'One metre at the slide end, two at the blocks. The diving pool is a good three and a half, so don\u2019t go looking for the bottom.'}];
 /* ---------- bathers ---------- */
-let bathS=null;const bathers=()=>{if(!bathS)bathS={...HERO,chest:1,top:HERO.skin,top2:HERO.skin,pat:0,slv:0,leg:'#c8472f',shorts:1,coat:0,hat:0,cap:0,swag:0,pack:0,bag:0,shoe:HERO.skin,boot:0,vest:0,glass:0,hold:0,grime:.15};bathS.drunk=HERO.drunk;bathS.lids=HERO.lids;return bathS;};
+let bathS=null;const bathers=()=>{if(!bathS)bathS={...HERO,chest:S.fem?0:1,top:S.fem?'#c8472f':HERO.skin,top2:S.fem?'#c8472f':HERO.skin,pat:0,slv:0,leg:'#c8472f',shorts:1,coat:0,hat:0,cap:0,swag:0,pack:0,bag:0,shoe:HERO.skin,boot:0,vest:0,glass:0,hold:0,grime:.15};bathS.drunk=HERO.drunk;bathS.lids=HERO.lids;return bathS;};
 /* ---------- getting into any water on foot, and out of the pool ---------- */
 let wetWant=null,wetN=0;
 {const f0=freeP;freeP=(x,y)=>{if(f0(x,y)&&!(G.swim&&groundAt(S.x,S.y)===T.POOL&&!wet(groundAt(x,y))))return true;if(G.cine||G.car||roomAt(x,y)||roomAt(S.x,S.y))return false;
@@ -139,7 +139,7 @@ function stepPool(dt){const near3=S.x>800&&S.x<960&&S.y>930-OY&&S.y<1190-OY;
  const inn=inYard(S.x,S.y);if(near3){const op=POOLOPEN();poolGate(!!(op&&ticket())||inn||poolGate.o&&gateBusy());
   if(inn&&!yardIn&&ticket()&&G.bathing!==1){G.bathing=1;if(!G.quick&&!G.cine){fade(1);setTimeout(()=>fade(0),420);noise(.1,.3,.06,700,.7);}}
   if(inn&&op&&!ticket()&&!G.cine)G.sneak=(G.sneak||0)+dt;else if(!inn)G.sneak=0;
-  if(!op&&inn&&poolOn&&!G.cine)toast(hr()>=20||hr()<6?'The pool has shut for the night. The gate still opens from the inside.':'Rain. Everybody out!');poolOn=op;
+  if(!op&&inn&&poolOn&&!G.cine&&S.pshut!==S.day)toast(hr()>=20||hr()<6?'The pool has shut for the night. The gate still opens from the inside.':'Rain. Everybody out!');poolOn=op;
   if(op){if(!POOLERS.length){poolFolk();for(const m of POOLERS)m.pt+=Math.random()*4;}for(const m of POOLERS){if(m.gone)continue;if(m.dead||m.down>0||m.fight||m.flee||m.fear>0){const hh=m.fx&&m.fx.h||0;m.gone=1;m.fx=null;m.wait=0;if(wet(groundAt(m.x,m.y))||hh>.5||!free(m.x,m.y)){const q=near(m.x,m.y,0,[T.PAVE,T.PARK],0);m.x=q[0];m.y=q[1];}continue;}m.wait=9;m.run(m,dt);if(!crowd.includes(m)&&hyp(m.x-S.x,m.y-S.y)<68)crowd.push(m);}}
   else if(POOLERS.length){for(let j=POOLERS.length;j--;){const m=POOLERS[j],i=crowd.indexOf(m);if(i>=0&&!m.gone&&inView(m.x,m.y))continue;if(i>=0&&!m.gone)crowd.splice(i,1);POOLERS.splice(j,1);}}
   if(op&&hyp(S.x-DEB.x,S.y-DEB.y)<60){DEB.a=turnTo(DEB.a,hyp(S.x-DEB.x,S.y-DEB.y)<7?Math.atan2(S.x-DEB.x,S.y-DEB.y):PBOOTH.a,dt*3);G.extras.push({x:DEB.x,y:DEB.y,a:DEB.a,sp:DEB.sp,h:.12,say:talking===DEB&&Math.sin(now*9)>0});}}
