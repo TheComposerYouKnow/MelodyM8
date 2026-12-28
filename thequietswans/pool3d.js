@@ -25,6 +25,8 @@ export function initPool(scene,waterU,nzT){grp=new THREE.Group();scene.add(grp);
   // two ladders
   const LD=b.n==='main'?[[1,-b.l+1.6],[1,b.l-1.6],[-1,b.l-1.6],[-1,-b.l+1.6]]:b.n==='mid'?[[1,3]]:b.n==='dive'?[[1,-4],[-1,-4]]:[];for(const[s,v]of LD)for(const d of[-.27,.27]){let p=null;for(let k=0;k<=9;k++){const t=k/9*Math.PI,q=xy(b,s*(b.w+.28-Math.cos(t)*.0+Math.cos(t)*.38),v+d),y=.05+Math.sin(t)*.78,n=[q[0],y,q[1]];if(p)g.bar(p,n,.022,col('#d7dbde'),6);p=n;}const e=xy(b,s*(b.w-.1),v+d);g.bar([e[0],.05,e[1]],[e[0],-1,e[1]],.022,col('#d7dbde'),6);if(d<0)for(const y of[-.3,-.6,-.9]){const f=xy(b,s*(b.w-.1),v+.27);g.bar([e[0],y,e[1]],[f[0],y,f[1]],.02,col('#d7dbde'),5);}}
  });
+ // how deep it is, painted on the concrete at each end
+ for(const b of BATHS){if(b.n==='tots'||b.n==='pit')continue;for(const[v,d,w]of b.d0===b.d1?[[-1,b.d0,'DEEP']]:[[-1,b.d0,'SHALLOW'],[1,b.d1,'DEEP']]){const t=cv(512,128,(q,W2,H2)=>{q.clearRect(0,0,W2,H2);q.fillStyle='#1c3f6e';q.font='800 92px "Barlow Condensed","Arial Narrow",sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(`${w} ${d.toFixed(1)} m`,W2/2,H2/2+4,496);}),o=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.65),new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2})),p=xy(b,0,v*(b.l+1.28));o.rotation.set(-Math.PI/2,0,b.e+(v>0?0:Math.PI),'YXZ');o.rotation.y=b.e+(v>0?0:Math.PI);o.rotation.z=0;o.position.set(p[0],.075,p[1]);o.receiveShadow=true;grp.add(o);}}
  const M=BATHS[0];
  // lane ropes
  for(let k=0;k<7;k++){const u=-7.5+k*2.5;for(let v=-M.l+.1,j=0;v<M.l-.3;v+=.62,j++){const e=M.l-Math.abs(v)<5.5,a=xy(M,u,v),b=xy(M,u,Math.min(M.l-.1,v+.56));g.bar([a[0],-.13,a[1]],[b[0],-.13,b[1]],.05,col(e?'#c43a4a':j%4<2?'#2f6fb4':'#eef1f2'),5);}}
