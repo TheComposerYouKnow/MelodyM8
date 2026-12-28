@@ -70,7 +70,7 @@ function stepHi(dt){if(!(S.hi>0))return;S.hi=Math.max(0,S.hi-dt*.0036);const h=S
 {const e0=eatIt;eatIt=function(k,then){if((S.hi||0)>.2)return e0(k,()=>{then&&then();S.nerve=100;mutter(pick(['That is the best thing *anyone* has ever eaten.','I can taste the *paddock* it came from.','I\u2019m crying. It\u2019s so *good*.']));});e0(k,then);};
  const g0=goals;goals=function(){const L=g0();if(THY&&thOn())L.push([[THY.x,THY.y],'Lights on, Thurla Street']);if(FED)L.push([[FED.dx,FED.dy],'The Fed',parmaOn()]);const k=(S.hi||0)>.2&&occupied.find(b=>/Kebab/.test(b.n));if(k&&!isShut(k))L.push([[k.dx,k.dy],'KEBAB',true]);return L;};}
 /* ---------- an officer who goes down drops his pistol. It's an ordinary one: the special ones are still in the evidence room ---------- */
-{const h0=hitOff;hitOff=function(c,dmg,dx,dy,h){const o=c.off,x=o&&o.x,y=o&&o.y;h0(c,dmg,dx,dy,h);if(o&&!o.ped&&c.off===null&&G.dropG){const a=Math.random()*6.28,q=[x+Math.sin(a)*.9,y+Math.cos(a)*.9],p=freeP(...q)?q:[x,y];if(G.dropG.length>9)G.dropG.shift();G.dropG.push({x:p[0],y:p[1],a:Math.random()*6.28,t:now,n:6+Math.random()*7|0});}};G.dropG=[];
- const l0=lifeNear;lifeNear=function(t){l0(t);if(G.car)return;for(const d of G.dropG)t({x:d.x,y:d.y,name:'Officer\u2019s pistol',life:()=>{const i=G.dropG.indexOf(d);if(i<0)return;G.dropG.splice(i,1);gesture('pick',[d.x,.12,d.y]);noise(.3,.07,.2,1700,3);if(!has('pistol')){giveGun('pistol',d.n);toast(`An ordinary police pistol, and ${d.n} rounds. X draws it.`);}else{S.ammo.pistol=(S.ammo.pistol||0)+d.n;gunHud();toast(`${d.n} pistol rounds.`);}save();}},2,.9);};
+{G.dropG=[];
+ const l0=lifeNear;lifeNear=function(t){l0(t);if(G.car)return;for(const d of G.dropG)t({x:d.x,y:d.y,name:'Officer\u2019s pistol',life:()=>takeGun(d)},2,-.4);};
  const s0=start;start=function(st){G.dropG=[];G.dk=null;PK.on=0;FEDC.k='';s0(st);S.hi=S.hi||0;};}
 {const s0=stepDrive;stepDrive=function(dt){s0(dt);stepDk(dt);stepFed(dt);stepHi(dt);stepYard(dt);};}
