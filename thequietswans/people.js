@@ -220,7 +220,7 @@ export const HAIRS=['crop','short','part','quiff','long','bob','bun','pony','cur
 /* ---------- who somebody is: which bodies and faces they are made from, worked out once from their description ---------- */
 const EYES=['#4a2f1c','#3a2415','#5f86a6','#5c7a4a','#7a5a30','#6f8794'],GREY=new Set(['#8f8a86','#d8d3c8','#b9b3a9','#e6e2d8','#c9c4bd']),DENIM=new Set(['#33476b','#40506b','#8a94a0','#3f4c60']);
 const rnd=(s,k)=>{const v=Math.sin(s*971.3+k*37.77)*43758.5453;return v-Math.floor(v);},TR=new WeakMap();
-function traits(s){let q=TR.get(s);const key=s.skin+s.hair+(s.fem??'')+(s.seed||0)+(s.w||1)+(s.sc||1)+(s.dress||0);if(q&&q.key===key)return q;const d=s.seed===undefined?rnd(s.skin.charCodeAt(2)+s.top.charCodeAt(3)*3+(s.leg||'#').charCodeAt(1)*7,1):s.seed,r=k=>rnd(d,k),fem=s.fem??(s.long||s.dress)?1:0,kid=s.kid??((s.sc||1)<.86),c=new THREE.Color(s.skin),lum=.3*c.r+.5*c.g+.2*c.b,old=s.old??(GREY.has(s.hair)&&!kid),mid=s.mid??(!old&&!kid&&r(1)<.42),w=(s.w||1),G=fem?'f':'m';
+function traits(s){let q=TR.get(s);const key=s.skin+s.hair+(s.fem??'')+(s.seed||0)+(s.w||1)+(s.sc||1)+(s.dress||0)+(s.arch||'')+(s.age??'')+(s.mid??'');if(q&&q.key===key)return q;const d=s.seed===undefined?rnd(s.skin.charCodeAt(2)+s.top.charCodeAt(3)*3+(s.leg||'#').charCodeAt(1)*7,1):s.seed,r=k=>rnd(d,k),fem=s.fem??(s.long||s.dress)?1:0,kid=s.kid??((s.sc||1)<.86),c=new THREE.Color(s.skin),lum=.3*c.r+.5*c.g+.2*c.b,old=s.old??(GREY.has(s.hair)&&!kid),mid=s.mid??(!old&&!kid&&r(1)<.42),w=(s.w||1),G=fem?'f':'m';
     const T=lum>.36?'c':lum>.17?'b':'a';let H,BO;
     if(s.arch&&!fem){H=[s.arch,s.arch];BO=[s.arch,s.arch];}
     else if(kid){H=fem?(T==='c'?['k1','k3']:['k3','k1']):(T==='c'?['k0','k2']:['k2','k0']);BO=H;}
