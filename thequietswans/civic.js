@@ -1,7 +1,7 @@
 /* The Quiet Swans - the Town Hall stage you can walk up onto, the station forecourt, and a few minutes in a cell. */
 const HALL=BY.hall;
 {const h0=STEPS.h,n=HALL;STEPS.h=(x,y)=>{const z=h0(x,y);if(z)return z;if(Math.abs(x-n.x)>26||Math.abs(y-n.y)>26)return 0;const[r,f]=n.loc(x,y),a=Math.abs(r);if(f<23.85||f>n.D||a>n.w/2)return 0;if(f>25.3||a<=5)return .96;if(a>=6.9)return 0;return .06+.9*(6.9-a)/1.9;};}
-G.roofAt=(x,y)=>{if(G.inB!==HALL)return 3.2;const f=HALL.loc(x,y)[1];return f<8.8?3.9:f<14.3?2.8:f>25?4.6:5.2;};
+G.roofAt=(x,y)=>{if(G.inB!==HALL)return 3.2;const f=HALL.loc(x,y)[1];return f<8.8?3.15:f<14.3?2.8:f>25?4.6:5.2;};
 /* the screen, the sign and the light box are solid, and nothing grows through them */
 {const u=POLICE,set=(r0,r1,f0,f1)=>{for(let r=Math.min(r0,r1);r<=Math.max(r0,r1);r+=.35)for(let f=Math.min(f0,f1);f<=Math.max(f0,f1);f+=.35){const q=u.at3(r,f);if(inMap(...q)&&!roomAt(...q))setS(...q,1);}};
  set(8.3,-4,-5,-5);set(-8.2,-8.3,-5,-5);set(1.3,-3.6,-6.9,-6.9);set(1.7,2.5,-7,-7);

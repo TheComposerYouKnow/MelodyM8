@@ -1,5 +1,7 @@
 /* The Quiet Swans - climbing on cars, and breaking things made of glass. */
 /* ---------- the top of a car, as something to stand on ---------- */
+/* any car you've driven is yours to wreck */
+const yours=c=>!!(c&&(c.mydr||c.mine)&&!c.cop&&!c.drv),OWNCAR=['Is that his *own* car?','I think he\u2019s having a row with it.','It\u2019s his car. Leave him.','What did it *do*?'],ownSee=c=>{const m=crowd.find(m=>!m.dead&&!isKid(m)&&!m.fight&&!(m.fear>0)&&!(m.down>0)&&hyp(m.x-c.x,m.y-c.y)<13);if(m&&!(m.say>0)&&Math.random()<.4)speak(m,fresh(OWNCAR));};
 const ONTOP=c=>{const K=CARK[c.k];return K&&!K.two&&!K.truck&&!c.lay&&!(c.wat&&c.wat.gone);};
 const inCarXZ=(c,x,y)=>{const dx=x-c.x,dy=y-c.y,s=Math.sin(c.a),k=Math.cos(c.a);return[dx*k-dy*s,dx*s+dy*k];},outCarXZ=(c,u,z)=>{const s=Math.sin(c.a),k=Math.cos(c.a);return[c.x+u*k+z*s,c.y-u*s+z*k];};
 /* how high the metal is at a spot on the car: bonnet, windscreen, roof, back window, boot, or the bed of a ute */
@@ -14,12 +16,13 @@ const airFree=(x,y,r=.3)=>{for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){const 
 {const f0=freeP;freeP=(x,y)=>{if(!G.car&&!G.cine&&!G.swim&&!G.inB&&(G.onc||G.jz>.3)){const t=topAtXY(x,y);if(t)return(t.c===G.onc||G.jz>=t.h-.36)&&airFree(x,y);if(G.onc||topAtXY(S.x,S.y)||carsBy(x,y,3.4).length&&G.jz>.3)return airFree(x,y);}return f0(x,y);};}
 const ONME=['Get *off* my car!','What are you DOING?','Mate! Mate! That\u2019s my *roof*!','Is there a man on my car? There\u2019s a MAN on my CAR!','I\u2019ve only just washed it!'],ONPARK=['Oi! Get down off that!','That\u2019s somebody\u2019s *car*!','He\u2019ll go through the roof, that one.','You\u2019ll dent it!','Seven out of ten. Point your toes.'],OWNER=['Get *off* my car!','I can SEE you, you know!','My car! What did it ever do to you?','That\u2019s coming out of somebody\u2019s pocket, and it isn\u2019t mine!'];
 /* a car alarm, for the ones that have one */
-function setAlarm(c,t=9){if(CARK[c.k].bed||c.alm>0)return;c.alm=t;c.almB=0;}
+function setAlarm(c,t=9){if(yours(c)||CARK[c.k].bed||c.alm>0)return;c.alm=t;c.almB=0;}
 const topDent=(c,k,z)=>{c.d=c.d||{f:0,b:0,l:0,r:0};const q=CARK[c.k],w=z>q.cab[0][0]?2:z<q.cab[3][0]?4:1;c.d.t=Math.min(.98,(c.d.t||0)+k);c.d.tz=(c.d.tz||0)|w;c.hp=Math.max(12,(c.hp??100)-k*5);};
 /* somebody who lives there comes to the door about it */
-function ownerOut(c,lines){if(c.told||c.drv||c.cop||G.quick)return 0;let b=null,bd=18;const f0=c.home;for(const f of f0?[f0]:homes){if(Math.abs(f.x-c.x)>34||Math.abs(f.y-c.y)>34)continue;const d=doorOf(f),q=hyp(d.wx-c.x,d.wy-c.y);if(q<bd){bd=q;b=f;}}if(!b||!b.res)return 0;const p=b.res.find(p=>!p.kid&&!goneFolk(p)&&!crowd.includes(p.m)&&!crew.includes(p.m)&&INDOOR[blkOf(p,hr()).a]);if(!p)return 0;c.told=1;c.home=b;const m=openTo(b,p,lines,1);m.r=p;return 1;}
+function ownerOut(c,lines){if(yours(c)||c.told||c.drv||c.cop||G.quick)return 0;let b=null,bd=18;const f0=c.home;for(const f of f0?[f0]:homes){if(Math.abs(f.x-c.x)>34||Math.abs(f.y-c.y)>34)continue;const d=doorOf(f),q=hyp(d.wx-c.x,d.wy-c.y);if(q<bd){bd=q;b=f;}}if(!b||!b.res)return 0;const p=b.res.find(p=>!p.kid&&!goneFolk(p)&&!crowd.includes(p.m)&&!crew.includes(p.m)&&INDOOR[blkOf(p,hr()).a]);if(!p)return 0;c.told=1;c.home=b;const m=openTo(b,p,lines,1);m.r=p;return 1;}
 function landOn(t,v){const c=t.c;G.onc=c;G.oncT=0;G.oncP=[c.x,c.y,c.a];G.jv=0;G.jz=t.h;G.bal=0;const k=clamp((v-2)/14,.05,.3);topDent(c,k,t.z);c.hv=(c.hv||0)-2.4-k*4;c.pt=(c.pt||0)+clamp(t.z,-1.6,1.6)*.9;c.rt=(c.rt||0)-t.u*1.3;noise(0,.14,.42,150,1.1);noise(.01,.1,.2,620,2);tone1(88,0,.2,.2,'triangle',52);G.shake=Math.max(G.shake,.14);for(let i=0;i<4;i++)chip('dust',S.x+(Math.random()-.5)*.6,S.y+(Math.random()-.5)*.6,t.h+.05,(Math.random()-.5),(Math.random()-.5),.4,.5,'#b8ad98',.4);
  S.cartops=(S.cartops||0)+1;c.lands=(c.lands||0)+1;if(!S.flags.cartop){S.flags.cartop=1;toast('You\u2019re on a car. Space to jump again, E to climb down.');}
+ if(yours(c)){ownSee(c);return;}
  if(c.cop){heat(.6,'You\u2019re standing on a police car.');return;}
  if(c.drv&&traffic.includes(c)){if(!(c.sayT>now)){c.sayT=now+5;speak(c,fresh(ONME));}c.bolt=.55+Math.random()*.7;if(!(c.hk>now)){c.hk=now+2;hornOf(c);}heat(.2,'A driver is ringing the police about a man on a car.');return;}
  if(c.lands===2||Math.random()<.4)setAlarm(c);if(c.lands>1&&Math.random()<.7)ownerOut(c,OWNER);const m=crowd.find(m=>!m.dead&&!isKid(m)&&!m.fight&&!(m.fear>0)&&!(m.down>0)&&hyp(m.x-c.x,m.y-c.y)<13);if(m){if(!(m.say>0))speak(m,fresh(ONPARK));m.held=2;m.a=m.to=Math.atan2(c.x-m.x,c.y-m.y);if(c.lands===3)heat(.25,'Someone has rung the police about a man on a car.');}}
@@ -55,7 +58,7 @@ const SMASHED=['Oi! That\u2019s a *windscreen*!','Somebody ring somebody!','What
 function hitGlass(t){if(G.pcd>0)return;audio();if(G.sit)standUp();if(crowd.some(m=>isKid(m)&&!m.dead&&hyp(m.x-S.x,m.y-S.y)<3)){G.pcd=.8;if(!(G.kidSay>now-3)){G.kidSay=now;toast(pick(NOKID));}return;}const bot=botOut(),up=!!G.onc;G.sip=null;G.idle=0;G.pcd=.66;G.sp=0;G.a=Math.atan2(t.x-S.x,t.y-S.y);G.sideP=-(G.sideP||1);G.gest=bot&&!up?{k:'bswing',t:0,T:null,hit:1}:up?{k:'kick',t:0,T:null,hit:1}:{k:'punch',t:.05,s:G.sideP,hit:1};noise(.05,.12,.09,700,.6);
  G.gq={t:up?.26:bot?.26:.13,fn(){const c=t.c;if(!ONTOP(c))return;const d=breakPane(c,t.k,bot?2:t.k==='w'?1:1+(Math.random()<.35?1:0),t.x,t.y,t.h),st=c.gl[t.k];c.rt=(c.rt||0)+(t.k==='l'?-1:t.k==='r'?1:0)*.9;c.pt=(c.pt||0)+(t.k==='w'?-.8:t.k==='b'?.8:0);G.shake=Math.max(G.shake,.18);
   if(bot&&!up&&Math.random()<.45&&has('grog')){breakIt(t.x,t.y,t.h,Math.sin(G.a)*-.4,Math.cos(G.a)*-.4);}else if(!bot&&!up){S.nerve=Math.max(6,S.nerve-(st>=3?4:2));G.hitT=.25;if(gore)bleed(t.x,t.y,t.h,0,0,3);if(!S.flags.knuck){S.flags.knuck=1;toast('Ow. A bottle is better for that.');}}
-  if(st>=3){S.windows=(S.windows||0)+1;}setAlarm(c,11);
+  if(st>=3){S.windows=(S.windows||0)+1;}if(yours(c)){ownSee(c);return;}setAlarm(c,11);
   if(c.drv&&traffic.includes(c)){speak(c,fresh(MYGLASS));c.bolt=.35;heat(.45,'A driver is ringing the police about a smashed window.');}
   else{const own=ownerOut(c,['My CAR! What are you doing to my *car*?','Right. I\u2019m ringing the police.','That\u2019s not yours to break!']),m=crowd.find(m=>!m.dead&&!isKid(m)&&!m.fight&&!(m.fear>0)&&!(m.down>0)&&hyp(m.x-S.x,m.y-S.y)<16);if(m&&!(m.say>0)){speak(m,fresh(SMASHED));m.a=m.to=Math.atan2(S.x-m.x,S.y-m.y);m.held=2;}if(m||own)heat(st>=3?.4:.22,'Someone has rung the police about smashed glass.');}}};}
 /* bullets and head-on crashes do it too */

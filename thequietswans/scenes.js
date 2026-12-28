@@ -1,7 +1,7 @@
 /* The Quiet Swans - things that used to be a line of text, acted out instead. Each is a short scene: E skips it. */
 const FADE=document.createElement('div');FADE.style.cssText='position:fixed;inset:0;background:#140f14;opacity:0;pointer-events:none;transition:opacity .45s;z-index:3';document.body.append(FADE);const fade=v=>{FADE.style.opacity=v;};
 G.extras=[];G.acts=[];
-const fwd=(o,d,s=0)=>[o.x+Math.sin(o.a)*d+Math.cos(o.a)*s,o.y+Math.cos(o.a)*d-Math.sin(o.a)*s],prop=(k,x,h,y,ry=0,rx=0,rz=0,s=1,c=null)=>G.props.push([k,x,h,y,ry,rx,rz,s,c]),band=(t,a,b,c,d)=>Math.min(sg(t,a,b),1-sg(t,c,d)),flr=()=>G.inB?STEPS.h(S.x,S.y)||.06:0;
+const fwd=(o,d,s=0)=>[o.x+Math.sin(o.a)*d+Math.cos(o.a)*s,o.y+Math.cos(o.a)*d-Math.sin(o.a)*s],prop=(k,x,h,y,ry=0,rx=0,rz=0,s=1,c=null)=>G.props.push([k,x,h,y,ry,rx,rz,s,c]),band=(t,a,b,c,d)=>Math.min(sg(t,a,b),1-sg(t,c,d)),flr=()=>(G.inB?STEPS.h(S.x,S.y)||.06:0)+(G.sit&&G.sit.ch?G.sit.dz:0);
 const OFFSP={skin:'#d9a27c',hair:'#4a3a34',hs:'short',top:'#25335a',slv:1,pat:0,leg:'#1f2638',shoe:'#17181b',boot:1,hat:'#25335a',cap:'cap',vest:'#1f2638',seed:.42,fem:0,beard:0},SGTSP={...OFFSP,old:1,hair:'#a8a29a',beard:'#a8a29a',bs:'tash',seed:.77},CNCSP={skin:'#c08a63',hair:'#5a4238',hs:'short',top:'#f0762a',top2:'#33476b',slv:1,pat:0,leg:'#33476b',shoe:'#3a2a24',hivis:'#f0762a',hat:'#33476b',cap:'cap',seed:.23,fem:0},NURSP={skin:'#8d5f43',hair:'#1f1a1e',hs:'bun',fem:1,top:'#5f9ea0',slv:0,pat:0,leg:'#5f9ea0',shoe:'#f1ede4',seed:.64};
 /* walk a body along a line; returns true once it is there */
 function stride(b,x,y,v,dt){const dx=x-b.x,dy=y-b.y,d=hyp(dx,dy);if(d<.06){b.v=0;return 1;}const q=Math.min(d,v*dt);b.x+=dx/d*q;b.y+=dy/d*q;b.a=turnTo(b.a,Math.atan2(dx,dy),dt*9);b.v=v;b.ph=(b.ph||0)+q*(v>2.6?2.05:3.05);return 0;}

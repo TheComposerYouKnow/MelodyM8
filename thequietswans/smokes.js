@@ -1,7 +1,7 @@
 /* The Quiet Swans - the tobacco shop, a smoke on the footpath, and one bad night in Campbell Street.
    The shop, its owner, the constable and everybody's theories are invented. Nobody is hurt. */
 const COD=occupied.find(b=>b.kind==='tobacco'),COD0=1440*0+110;
-Object.assign(ITEMS,{smokes:['Smokes','A plain packet with a very big warning on it. The warning is right. Y lights one up, outside.'],hubcap:['Hubcap','Scuffed down one side, with grey paint in the scratches. It came off somebody\u2019s car in a hurry.']});
+Object.assign(ITEMS,{smokes:['Smokes','A plain packet with a very big warning on it. The warning is right. Y lights one up.'],hubcap:['Hubcap','Scuffed down one side, with grey paint in the scratches. It came off somebody\u2019s car in a hurry.']});
 IC.smokes=['#7a7350','M6 7h12v14H6zM8 3h2v4H8zM12 4h2v3h-2z'];IC.hubcap=['#9aa2a6','M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'];
 /* 0 before it, 1 the day of, 2 boarded up, 3 open again */
 const cod=()=>S.cod||(S.cod={h:{},told:{}}),codSt=(d=S.day)=>{const q=S.cod;if(!q||!q.done||d<q.d)return 0;const n=d-q.d;return n<1?1:n<7?2:3;},codShut=d=>{const s=codSt(d);if(s===1&&S.day===d&&S.t<COD0)return 0;return s===1||s===2;};
@@ -18,7 +18,7 @@ GEST.light=1.3;GEST.stub=1.25;
 const cough=()=>{for(let i=0;i<3;i++){noise(i*.27,.1,.2,520-i*60,1.1);noise(i*.27+.02,.07,.1,1500,1.5);tone1(150-i*12,i*.27,.1,.05,'sawtooth',95);}};
 function stepSmoke(dt){G.puff=Math.max(0,(G.puff||0)-dt);const s=G.smk;if(!s)return;if(G.car||G.cine||G.swim||G.sit||fishing||G.mug>0||G.sip){G.smk=null;return;}
  // hands busy: it goes in the corner of his mouth until they aren't
- if(S.gun||G.pcd>0||G.gest&&!/light|stub/.test(G.gest.k))s.m=1.5;else if(s.m>0)s.m-=dt;if(G.inB){G.smk=null;toast('You pinch it out at the door.');return;}
+ if(S.gun||G.pcd>0||G.gest&&!/light|stub/.test(G.gest.k))s.m=1.5;else if(s.m>0)s.m-=dt;
  s.t+=dt;if(s.m>0&&s.t>0){G.sipv=0;const q=fwd({x:S.x,y:S.y,a:G.a},.24,.03);if(Math.random()<dt*5)chip('smoke',q[0],q[1],1.56,(Math.random()-.5)*.1,(Math.random()-.5)*.1,.35,.8,'#dcdad4',.07);if(s.t>SMK){G.smk=null;chip('scrap',q[0],q[1],1.5,Math.sin(G.a)*1.6,Math.cos(G.a)*1.6,.6,2,'#c98f52',.25);}return;}const w0=wornSP();if(!smkSP||smkSP.top!==w0.top||smkSP.hat!==w0.hat)smkSP={...w0,hold:'cig'};smkSP.drunk=HERO.drunk;G.heroSP=smkSP;if(s.t<0){G.sipv=0;return;}const c=s.t%5.5,v=c>.6&&c<3?sipCurve(c-.6,2.4):0;G.idle=0;G.sipv=v;
  const hd=fwd({x:S.x,y:S.y,a:G.a},.17);if(c>3.1&&c<3.9&&Math.random()<dt*22)chip('smoke',hd[0],hd[1],1.55,Math.sin(G.a)*.7+(Math.random()-.5)*.2,Math.cos(G.a)*.7+(Math.random()-.5)*.2,.12,1.3+Math.random()*.6,'#dcdad4',.16+Math.random()*.1);
  else if(!v&&Math.random()<dt*3){const q=fwd({x:S.x,y:S.y,a:G.a},.12,-.27);chip('smoke',q[0],q[1],.92,(Math.random()-.5)*.08,(Math.random()-.5)*.08,.4,.9,'#dcdad4',.07);}
