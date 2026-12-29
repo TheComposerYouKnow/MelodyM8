@@ -107,7 +107,7 @@ function fireRocket(){if(!(S.mag.rocket>0)){G.trig=0;return reload();}const E=G.
  for(const q of SIGSITE){if(Math.abs(q.x-x)>range+40||Math.abs(q.y-y)>range+40)continue;for(const A of q.ap)for(const p of A.poles){if(p.fk)continue;const t=Math.min(ball(p[0]-A.s*.16,p[1]-A.c*.16,3.1,.36),ball(p[0]-A.s*.16,p[1]-A.c*.16,2.5,.36));if(t<1e8)set(t,{k:'pole',pole:[p,q,A]});}}
  if(h+dh*range>5)for(const l of lamps){if(Math.abs(l[0]-x)>range||Math.abs(l[1]-y)>range)continue;const t=ball(l[0]+Math.sin(l[2])*2.3,l[1]+Math.cos(l[2])*2.3,7.1,.5);if(t<1e8)set(t,{k:'lamp',lamp:l});}
  return b;};
- const l0=land;land=function(q,dx,dy,dh,dmg,k){const D=doorCross(q.x-dx*q.t,q.y-dy*q.t,q.h-dh*q.t,q.x,q.y,q.h);if(D)shotDoor(D,dmg*(GUNS[k]&&GUNS[k].p>1?.055:.045));
+ const l0=land;land=function(q,dx,dy,dh,dmg,k){const D=doorCross(q.x-dx*q.t,q.y-dy*q.t,q.h-dh*q.t,q.x,q.y,q.h);if(D)shotDoor(D,dmg*(GUNS[k]&&GUNS[k].p>1?.055:.045));if(G.inB&&G.inB===SMART&&q.h>.95&&q.h<2.5){const l=SMART.loc(q.x,q.y);if(Math.abs(l[0]-SGW9.r)<.4)SGW9.f.forEach((F,i)=>{if(Math.abs(l[1]-F)<.65)crackStudio(i,2);});}
   if(q.k==='heli'){hitHeli(dmg);for(let i=0;i<6;i++)chip('spark',q.x,q.y,q.h,-dx*3+rnd(4),-dy*3+rnd(4),rnd(3),.4);noise(0,.06,.16,2100,3);return;}
   if(q.k==='off'){hitOff(q.pc,dmg*(q.head?2.4:1),dx,dy,q.h);return;}
   if(q.k==='pole'){const[p,s]=q.pole;p.hp=(p.hp??60)-dmg;for(let i=0;i<9;i++)chip('glass',q.x,q.y,q.h,-dx*2+rnd(2.4),-dy*2+rnd(2.4),Math.random()*2,3);chip('spark',q.x,q.y,q.h,rnd(3),rnd(3),2,.4);if(p.hp<=20)poleOut(p,s,p.hp<-90,q.x-dx,q.y-dy);S.pole=(S.pole||0)+1;heat(.25,'Someone has reported gunfire.');return;}
