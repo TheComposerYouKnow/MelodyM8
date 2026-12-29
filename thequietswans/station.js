@@ -31,6 +31,8 @@ const STN_=BY.station,railX=y=>{const p=RL.p;for(let i=0;i+1<p.length;i++)if(y>=
  PLX=y=>y<1244?886.7+(y-1210)*.1324:y<1269?896.1:y<1276?895.6:898.4+(y-1276)*.11,
  PLAT=STN_&&(()=>{const o=STN_.at3(3.25,14.4);return{r:3.25,in:STN_.at3(3.25,STN_.D-1),door:STN_.at3(3.25,STN_.D-.16),wall:o,out:STN_.at3(3.25,16.1),edge:STN_.at3(3.25,14.75)};})();
 for(let y=PLY[0];y<PLY[1];y+=.4)for(let x=PLX(y)+(y<1244?.7:.2);x<EDGE(y);x+=.4){const i=idx(x,y);if(occ[i]||LOTP.post.some(p=>hyp(p[0]-x,p[1]-y)<.8))continue;ground[i]=T.PAVE;setS(x,y,0);}
+/* paving the platform took bites out of the fence beside it, so put the fence back, corner to corner */
+for(let y=PLY[0],l=null;y<1239.8;y+=.2){const x=PLX(y)+.02,k=Math.floor(x);if(occ[idx(x,y)]){l=null;continue;}setS(x,y,1);if(l!==null&&l!==k)setS(l+.5,y,1);l=k;}
 const PSIGN=[1220,1234,1282].map(y=>[y>1270?EDGE(y)-2.6:PLX(y)+1.1,y]);for(const q of PSIGN)setS(...q,1);
 const PBENCH=[[1216,.9],[1228,.9],[1239,.9],[1249.2,1.6],[1263.2,2.5]].map(([y,o])=>[PLX(y)+o,y]);for(const[x,y]of PBENCH)for(const e of[-.6,0,.6])setS(x,y+e,1);
 /* the seats, on the platform and out the front: sit or sleep on them like any other bench */
