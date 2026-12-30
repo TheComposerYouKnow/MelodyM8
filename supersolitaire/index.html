@@ -52,7 +52,7 @@ main{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse
 .card svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:calc(var(--cw)*.065);box-shadow:0 1px 3px #0007;display:block}
 .card.drag svg{box-shadow:0 8px 18px #0008}
 .card svg.b{transform:rotateY(180deg)}
-.card.play{cursor:pointer}
+.card.play{cursor:pointer}:root[data-move=drag] .card.play{cursor:grab}.card.play.drag{cursor:grabbing!important}
 .card.play:hover svg{filter:brightness(.96)}
 .tip::after,.slot.tip{content:"";box-shadow:0 0 0 4px #ffd83d}
 .tip::after{position:absolute;inset:0;border-radius:calc(var(--cw)*.065);animation:tip .55s ease-in-out 3 alternate}
@@ -112,8 +112,10 @@ input{flex:none;width:20px;height:20px;accent-color:var(--acc);margin:0}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}th{font-weight:600}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}.seg.lv{grid-template-columns:repeat(6,minmax(0,1fr))}.lv label{grid-column:span 2}.lv label:nth-child(n+4){grid-column:span 3}
 label:has(:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-.lv label{padding:6px 8px;gap:8px}
-@media(max-width:480px){.lv label,.lv label:nth-child(n+4){grid-column:span 3}.lv label:last-child{grid-column:span 6}}
+.lv label{padding:6px 8px;gap:8px}.wide label{line-height:1.25}
+/* Done stays in reach when a long box has to scroll */
+dialog .row{position:sticky;bottom:0;margin:-4px -24px -24px;padding:14px 24px 20px;background:var(--panel);border-top:1px solid var(--line)}
+@media(max-width:480px){.seg.wide{grid-template-columns:minmax(0,1fr)}.lv label,.lv label:nth-child(n+4){grid-column:span 3}.lv label:last-child{grid-column:span 6}}
 </style>
 <style>
 #home{position:fixed;inset:0;z-index:9800;display:grid;grid-template-columns:minmax(0,420px);place-content:center;justify-items:center;gap:10px;padding:24px 16px;overflow:auto;text-align:center;background:radial-gradient(ellipse at 50% 30%,var(--felt),var(--felt2) 130%)}
@@ -285,7 +287,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four'];
 let g = null, hist = [], secs = 0, phase = 'deal', warned = false, sayT = 0, held = null, skip = null, out = false;   // phase: deal, ask, play, auto, won
 const LEVELS = ['Easy', 'Medium', 'Hard', 'Expert', '“Impossible”'];
-let opt = { draw: 3, felt: 'green', level: 1, win: 'cards', finish: 'auto' }, used = [], st = { played: 0, won: 0, run: 0, bestRun: 0, bestScore: 0, bestTime: 0, by: {} };
+let opt = { draw: 3, felt: 'green', level: 1, win: 'cards', finish: 'auto', move: 'both' }, used = [], st = { played: 0, won: 0, run: 0, bestRun: 0, bestScore: 0, bestTime: 0, by: {} };
 const rnd = () => { try { return crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296; } catch { return Math.random(); } };
 const use = s => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s${s}"/></svg>`;
 const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
@@ -475,13 +477,19 @@ table.addEventListener('pointerdown', e => {
 table.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (!drag.on) { if (Math.hypot(dx, dy) < 6) return; drag.on = true; }
+  if (!drag.on) { if (opt.move === 'click' || Math.hypot(dx, dy) < 6) return; drag.on = true; }
   drag.cards.forEach((c, i) => { const el = els[c]; clearTimeout(el._z); el.classList.add('drag'); el.style.zIndex = 2000 + i; el.style.transform = `translate(${el._x + dx}px,${el._y + dy}px)`; });
 });
 function drop(e, cancel) {
   if (!drag || e.pointerId !== drag.id) return;
   const d = drag; drag = null;
-  if (!d.on) return cancel ? undefined : tap(d.c);
+  if (!d.on) {
+    if (cancel) return;
+    if (opt.move === 'drag') return say('Drag the card to where you want it.');
+    // clicking only: a small slip of the mouse still counts as a click, a real drag doesn't
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > D.cw * .5) return say('Click a card to move it.');
+    return tap(d.c);
+  }
   const lead = els[d.c], x = lead._x + e.clientX - d.x, y = lead._y + e.clientY - d.y;
   d.cards.forEach(c => { els[c].classList.remove('drag'); els[c]._t = 'x'; });
   let top = null, area = D.cw * D.ch * .08;
@@ -546,13 +554,14 @@ function rules() {
   <div class="kings">${[0, 1, 2, 3].map(i => `<span${i < 2 ? ' class="r"' : ''}>K${use(i)}</span>`).join('')}${[5, 6, 7].map(() => '<span class="n">No king</span>').join('')}</div>
   <section><h3>Levels</h3><p>Every deal at every level can be won, even “Impossible”. The higher the level, the fewer ways there are to do it.</p></section>
   <section><h3>The four piles</h3><p>From left to right: Hearts, Diamonds, Clubs, Spades.</p></section>
-  <section><h3>Moving cards</h3><p>Drag a card, or click it to send it to the first place it fits. Click the deck to turn over ${g.draw === 3 ? 'three cards' : 'one card'}. You can go through the deck as often as you like.</p></section>
+  <section><h3>Moving cards</h3><p>${{ both: 'Drag a card, or click it to send it to the first place it fits.', click: 'Click a card to send it to the first place it fits.', drag: 'Drag a card to where you want it.' }[opt.move]} You can change this in Options. Click the deck to turn over ${g.draw === 3 ? 'three cards' : 'one card'}. You can go through the deck as often as you like.</p></section>
   <p class="soft">Score: 10 for each card on a pile, 5 for playing a card from the deck, 5 for turning over a card in a column. Taking a card back off a pile costs 15. Going through the deck again costs 100 in Deal 1, or 20 after the third time in Deal 3.</p>
   <p><strong>Super Solitaire was developed from an idea by Geoff Green.</strong></p>`, [['Close', null, true]]);
 }
 function options() {
   dialog('Options', `${choices()}<p class="soft">Changes to the deal and level start with the next game.</p>
   <fieldset><legend>Table</legend><div class="seg three">${rad('felt', 'green', 'Green')}${rad('felt', 'blue', 'Blue')}${rad('felt', 'red', 'Red')}</div></fieldset>
+  <fieldset><legend>How to move the cards</legend><div class="seg three wide">${rad('move', 'click', 'Automatic, by clicking')}${rad('move', 'drag', 'Manual, only by dragging')}${rad('move', 'both', 'Both')}</div></fieldset>
   <fieldset><legend>When the game is solved, place the last cards</legend><div class="seg">${rad('finish', 'auto', 'Automatically')}${rad('finish', 'manual', 'Manually')}</div></fieldset>
   <fieldset><legend>When you win</legend><div class="seg">${rad('win', 'cards', 'Bouncing cards')}${rad('win', 'fireworks', 'Fireworks')}</div></fieldset>`, [['Done', autoFinish, true], ['Preview celebration', preview]]);
 }
@@ -561,6 +570,7 @@ $('dform').addEventListener('change', e => {
   if (e.target.name === 'level') { opt.level = +e.target.value; $('how').textContent = HOW[opt.level]; }
   if (e.target.name === 'win') opt.win = e.target.value;
   if (e.target.name === 'finish') opt.finish = e.target.value;
+  if (e.target.name === 'move') { opt.move = e.target.value; root.dataset.move = opt.move; }
   if (e.target.name === 'felt') { opt.felt = e.target.value; root.dataset.felt = opt.felt; }
   save();
 });
@@ -640,7 +650,7 @@ const sized = new ResizeObserver(() => { measure(); draw(); });
 function start(data) {
   const s = data?.g ? data : load();
   if (s?.opt) opt = { ...opt, ...s.opt }; if (s?.st) st = { ...st, ...s.st }; if (s?.used) used = s.used;
-  root.dataset.felt = opt.felt; measure();
+  root.dataset.felt = opt.felt; root.dataset.move = opt.move; measure();
   if (s?.g && (s.phase === 'play' || s.phase === 'ask')) { g = s.g; hist = s.hist || []; secs = s.secs || 0; phase = s.phase; if (phase === 'ask') ask(); draw(); } else newDeal();
   if (s?.out) leave();
   sized.observe(table);
