@@ -1,0 +1,14 @@
+/* The Quiet Swans - the swans on the water. You can't swim through one: it takes up room, it moves over if you crowd it, and it lets you know. */
+const SWANS=[],SWR=.98; // each is [x, y, facing], put there by gfx.js; ox and oy are how far it has been pushed off its patch
+const swanAt=s=>[s[0]+Math.sin(now*.05+s[2])*2.5+(s.ox||0),s[1]+Math.cos(now*.06+s[2])*2.5+(s.oy||0),s.a??s[2]+Math.sin(now*.07+s[2])*1.2],
+ swWet=(x,y)=>[[0,0],[1,0],[-1,0],[0,1],[0,-1]].every(([a,b])=>inMap(x+a,y+b)&&groundAt(x+a,y+b)===T.WATER);
+{const f0=freeP;freeP=(x,y)=>{if(!f0(x,y))return false;if(!G.swim||G.cine||G.why!=='river')return true;for(const s of SWANS){if(Math.abs(s[0]-x)>30||Math.abs(s[1]-y)>30)continue;const p=swanAt(s),d=hyp(p[0]-x,p[1]-y);if(d<SWR&&d<hyp(p[0]-S.x,p[1]-S.y)-1e-4){s.bump=now;return false;}}return true;};}
+const SWSAY=['Sorry. *Sorry*.','After you.','All right, all right, it\u2019s your river.','That\u2019s a lot of bird, up close.','I\u2019m not here for your *bread*.'];
+function stepSwans(dt){for(const s of SWANS){const far=Math.abs(s[0]-S.x)>45||Math.abs(s[1]-S.y)>45;if(far){if(s.ox||s.oy){s.ox=s.oy=0;s.a=undefined;}continue;}
+  const p=swanAt(s),dx=p[0]-S.x,dy=p[1]-S.y,d=hyp(dx,dy)||1,in3=G.swim&&!G.cine&&d<2.6;s.flap=Math.max(0,(s.flap||0)-dt);
+  if(in3){const base=Math.atan2(dx,dy);let ok=0;for(const q of[0,.6,-.6,1.2,-1.2]){const a=base+q,v=(s.flap>0?2.1:1.1)*clamp((2.9-d)/1.4,.2,1)*dt,nx=(s.ox||0)+Math.sin(a)*v,ny=(s.oy||0)+Math.cos(a)*v;if(!swWet(p[0]+Math.sin(a)*(v+.6),p[1]+Math.cos(a)*(v+.6)))continue;s.ox=nx;s.oy=ny;s.a=turnTo(s.a??p[2],a,dt*2.6);ok=1;break;}if(!ok)s.a=turnTo(s.a??p[2],Math.atan2(-dx,-dy),dt*3);if(ok&&(s.rp=(s.rp||0)-dt)<0){s.rp=.5;ripple(p[0],p[1],.9,.3);}}
+  else if(s.ox||s.oy){const k=Math.exp(-dt*.10),nx=(s.ox||0)*k,ny=(s.oy||0)*k;s.ox=Math.abs(nx)<.02?0:nx;s.oy=Math.abs(ny)<.02?0:ny;const h=s[2]+Math.sin(now*.07+s[2])*1.2;s.a=turnTo(s.a??h,h,dt*.5);if(!s.ox&&!s.oy&&Math.abs(s.a-h)<.05)s.a=undefined;}
+  if(s.bump&&now-s.bump<.2&&!(s.cool>now)){s.cool=now+4;s.flap=1.5;noise(0,.45,.16,3200,.8);noise(.1,.4,.12,2400,.7);for(let i=0;i<8;i++)noise(.15+i*.15,.07,.10,300,1);if(S.end)sfx('swan');for(let i=0;i<12;i++)chip('wdrop',p[0],p[1],.05,(Math.random()-.5)*3,(Math.random()-.5)*3,1.6+Math.random(),1,null,.8);ripple(p[0],p[1],2.2,.7);if(!S.flags.swan){S.flags.swan=1;toast(S.end?'It hisses at you, and then it tells everybody.':'It opens its beak at you and hisses. No honk. There hasn\u2019t been a honk on this river for a while.');}else speak({x:S.x,y:S.y,sp:HERO,hero:1},fresh(SWSAY),2);}}
+ // drifting into you doesn't count as you being inside it
+ if(G.swim&&!G.cine&&G.why==='river')for(const s of SWANS){const p=swanAt(s),dx=S.x-p[0],dy=S.y-p[1],d=hyp(dx,dy);if(d<SWR-.06&&d>.001){const k=(SWR-d),nx=(s.ox||0)-dx/d*k,ny=(s.oy||0)-dy/d*k;s.ox=nx;s.oy=ny;}}}
+{const s0=stepDrive;stepDrive=function(dt){s0(dt);stepSwans(dt);};}

@@ -1,0 +1,26 @@
+/* The Quiet Swans - garages with roller doors, and For Sale signs. */
+import * as THREE from 'three';
+import{GB,C,shade}from'./build3d.js';
+export function initHomes(scene){if(typeof GAR==='undefined')return()=>{};const root=new THREE.Group();scene.add(root);const std=o=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,side:THREE.DoubleSide,...o}),M=std({}),MD=std({roughness:.45,metalness:.35}),L=[];
+ const mesh=(g,m)=>{const o=new THREE.Mesh(g.geo(),m);o.castShadow=o.receiveShadow=true;return o;};
+ function garage(g){const G9=new THREE.Group(),W=GRW,D=GRD,H=2.55,b=new GB(),wc=C(g.hm==='good'?'#d9d2c2':g.hm==='brick'?'#a5684c':['#c9c4b4','#b9bdb6','#cfc3a8','#a9b0ae'][GAR.indexOf(g)%4]),tr=C('#e9e6dd'),rf=C('#8f9698');
+  // walls: ribbed steel, or courses of brick
+  const brick=g.hm==='brick';for(const s of[-1,1]){b.box(s*W/2,H/2,0,.10,H,D,wc);if(brick)for(let y=.1;y<H;y+=.17)b.box(s*(W/2+.052),y,0,.006,.02,D,shade(wc,.12));else for(let z=-D/2+.15;z<D/2;z+=.3)b.box(s*(W/2+.055),H/2,z,.03,H-.05,.07,shade(wc,-.05));}
+  b.box(0,H/2,-D/2,W,H,.10,wc);for(const s of[-1,1])b.box(s*(W/2-.2),H/2,D/2,.42,H,.14,wc);b.box(0,H-.1,D/2,W,.32,.16,tr);b.box(0,.04,0,W-.08,.05,D-.05,C('#b5b1a6'));
+  // gable roof, with a bit of an overhang
+  const e=.28,p=.62;for(const s of[-1,1]){b.quad([s*(W/2+e),H-.06,D/2+e],[0,H+p,D/2+e],[0,H+p,-D/2-e],[s*(W/2+e),H-.06,-D/2-e],rf);for(let z=-D/2-e+.2;z<D/2+e;z+=.4)b.bar([s*(W/2+e),H-.045,z],[0,H+p+.015,z],.016,shade(rf,.08),4);b.bar([s*(W/2+e),H-.08,D/2+e],[s*(W/2+e),H-.08,-D/2-e],.05,tr,5);b.bar([s*(W/2+e),H-.06,D/2+e],[0,H+p,D/2+e],.05,tr,5);}
+  for(const z of[D/2+.02,-D/2-.02]){b.tri([-W/2,H-.02,z],[W/2,H-.02,z],[0,H+p-.05,z],wc);}
+  // what everybody keeps in there
+  b.box(-W/2+.28,.95,-D/2+.35,.4,.04,.5,C('#8a6a42'));b.box(-W/2+.28,1.6,-D/2+.35,.4,.04,.5,C('#8a6a42'));for(let i=0;i<4;i++)b.box(-W/2+.26,1.06+(i>1?.65:0),-D/2+.22+(i%2)*.24,.2,.18,.16,C(['#c8362c','#3f8fd8','#e8c23a','#3f6b4a'][i]));b.bar([W/2-.14,.05,-D/2+.3],[W/2-.12,1.55,-D/2+.22],.016,C('#a9784e'),6);b.box(W/2-.14,.1,-D/2+.34,.05,.12,.3,C('#5f6a52'));
+  G9.add(mesh(b,M));
+  // the concrete out to the road
+  const c2=new GB(),dl=g.g-g.q;c2.box(0,.018,D/2+dl/2-.4,2.9,.03,Math.max(.5,dl-.8),C('#bdb8aa'));for(let z=1.8;z<dl-.8;z+=2.4)c2.box(0,.035,D/2+z,2.9,.004,.025,C('#8f8b80'));const cm=mesh(c2,M);cm.castShadow=false;G9.add(cm);
+  const d=new GB(),dw=W-.72,dh=2.26,dc=C(['#7d8a86','#e4e1d8','#5a4a3e','#33476b','#6b2f2c'][GAR.indexOf(g)%5]);for(let y=0;y<dh;y+=.075){d.box(0,y+.037,0,dw,.066,.022,dc);d.box(0,y+.072,-.006,dw,.012,.012,shade(dc,-.18));}d.box(0,.03,.02,dw,.06,.04,C('#2b2a2c'));d.box(0,.62,.03,.16,.03,.04,C('#c9ced1'));const door=mesh(d,MD);door.position.z=D/2-.1;G9.add(door);
+  const dr=new GB();dr.cyl(0,0,0,.14,.14,dw,12,shade(dc,-.1),new THREE.Matrix4().makeRotationZ(Math.PI/2).setPosition(dw/2,H-.22,D/2-.24));const drum=mesh(dr,MD);G9.add(drum);
+  const kt=new THREE.Plane(new THREE.Vector3(0,-1,0),2.3);G9.position.set(g.x,0,g.y);G9.rotation.y=g.a;root.add(G9);return{g,G9,door,dh};}
+ const cv=(k,sold)=>{const c=document.createElement('canvas');c.width=512;c.height=384;const x=c.getContext('2d');x.fillStyle='#f4f1ea';x.fillRect(0,0,512,384);x.fillStyle='#1d4a4f';x.fillRect(0,0,512,118);x.fillStyle='#fff';x.textAlign='center';x.font='800 88px "Barlow Condensed","Arial Narrow",sans-serif';x.fillText('FOR SALE',256,90);x.fillStyle='#22262a';x.font='700 44px sans-serif';const I=HMI[k];x.fillText({fix:'1 bed. Potential.',brick:'3 bed, garage',good:'4 bed, garage, pool room'}[k],256,186);x.font='800 84px "Barlow Condensed","Arial Narrow",sans-serif';x.fillStyle='#a5311f';x.fillText(money9(I.p),256,280);x.fillStyle='#22262a';x.font='600 30px sans-serif';x.fillText('Ask in Campbell Street',256,344);
+  if(sold){x.save();x.translate(256,200);x.rotate(-.24);x.fillStyle='#c4231c';x.fillRect(-250,-62,500,124);x.fillStyle='#fff';x.font='800 118px "Barlow Condensed","Arial Narrow",sans-serif';x.fillText('SOLD',0,42);x.restore();}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;};
+ function sign(k){const b=HOMES9[k],g=new GB(),o=new THREE.Group();for(const s of[-1,1])g.box(s*.62,.85,0,.07,1.7,.07,C('#efece4'));g.box(0,1.28,0,1.24,.93,.03,C('#e9e6dd'));o.add(mesh(g,M));const m=new THREE.MeshStandardMaterial({map:cv(k,0),roughness:.6}),P=[0,Math.PI].map(r=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.9),m);q.position.set(0,1.28,r?-.018:.018);q.rotation.y=r;o.add(q);return q;});o.position.set(b.sign[0],0,b.sign[1]);o.rotation.y=Math.atan2(b.nx,b.ny);root.add(o);return{k,o,m,sold:0};}
+ const S9=[];return cam=>{const X=cam.position.x,Z=cam.position.z,off=!!G.golf;
+  for(const g of GAR){const n=!off&&Math.hypot(g.x-X,g.y-Z)<210;let q=L.find(q=>q.g===g);if(!q){if(!n)continue;L.push(q=garage(g));}q.G9.visible=n;if(n){q.door.scale.y=Math.max(.02,1-g.up);q.door.position.y=q.dh*g.up;q.door.visible=g.up<.985;}}
+  for(const k in HOMES9){const b=HOMES9[k],own=hmOwn(k),n=!off&&Math.hypot(b.sign[0]-X,b.sign[1]-Z)<150&&!(own&&S.day>S.homes[k]+2);let q=S9.find(q=>q.k===k);if(!q){if(!n)continue;S9.push(q=sign(k));}q.o.visible=n;if(n&&own!==!!q.sold){q.sold=own?1:0;q.m.map.dispose();q.m.map=cv(k,own);q.m.needsUpdate=true;}}};}
